@@ -16,9 +16,8 @@ Before submitting your PR, please ensure the following:
 
 <!--- 💡Tip: Tick checkboxes like this: [x] --->
 
-- [ ] I've read and understand the [Code Contributions Guide](https://github.com/enrique-lozano/Monekin/blob/main/docs/CODE_CONTRIBUTING.md).
+- [ ] I've read and understand the [Code Contributions Guide](https://github.com/Keith-sys/easy-money/blob/main/docs/CODE_CONTRIBUTING.md).
 - [ ] I confirm that I've run the code locally and everything works as expected.
-- [ ] I have read and agree to the [Contributor License Agreement](https://github.com/enrique-lozano/Monekin/blob/main/CLA.md), and I license my contribution under its terms.
 
 ## 📸 Screenshots or Demo (if applicable)
 

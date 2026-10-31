@@ -70,7 +70,8 @@ class _AboutPageState extends State<AboutPage> {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(
-                              snapshot.data?.appName.capitalize() ?? 'Monekin',
+                              snapshot.data?.appName.capitalize() ??
+                                  'EasyMoney',
                               style: Theme.of(context).textTheme.headlineMedium,
                             ),
                             Text(
@@ -102,7 +103,7 @@ class _AboutPageState extends State<AboutPage> {
               onTap: () {
                 openExternalURL(
                   context,
-                  'https://github.com/enrique-lozano/Monekin/graphs/contributors',
+                  'https://github.com/Keith-sys/easy-money/graphs/contributors',
                 );
               },
             ),
@@ -111,14 +112,8 @@ class _AboutPageState extends State<AboutPage> {
               onTap: () {
                 openExternalURL(
                   context,
-                  'https://github.com/enrique-lozano/Monekin/issues/new/choose',
+                  'https://github.com/Keith-sys/easy-money/issues/new/choose',
                 );
-              },
-            ),
-            buildLinkItem(
-              t.more.about_us.project.contact,
-              onTap: () {
-                openExternalURL(context, 'mailto:lozin.technologies@gmail.com');
               },
             ),
             createListSeparator(context, t.more.about_us.legal.display),
@@ -127,7 +122,7 @@ class _AboutPageState extends State<AboutPage> {
               onTap: () {
                 openExternalURL(
                   context,
-                  'https://github.com/enrique-lozano/Monekin/blob/main/docs/TERMS_OF_USE.md',
+                  'https://github.com/Keith-sys/easy-money/blob/main/docs/TERMS_OF_USE.md',
                 );
               },
             ),
@@ -136,7 +131,7 @@ class _AboutPageState extends State<AboutPage> {
               onTap: () {
                 openExternalURL(
                   context,
-                  'https://github.com/enrique-lozano/Monekin/blob/main/docs/PRIVACY_POLICY.md',
+                  'https://github.com/Keith-sys/easy-money/blob/main/docs/PRIVACY_POLICY.md',
                 );
               },
             ),

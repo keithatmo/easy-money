@@ -106,7 +106,7 @@ void main() {
     await tester.tap(find.text(t.more.about_us.display));
     await tester.pumpAndSettle();
     expect(find.byType(AboutPage), findsOneWidget);
-    expect(find.text('Monekin'), findsOneWidget); // Assuming static app name
+    expect(find.text('EasyMoney'), findsOneWidget); // Assuming static app name
     await tester.pageBack();
     await tester.pumpAndSettle();
 

@@ -1,4 +1,4 @@
-package com.monekin.app
+package com.easymoney.easymoney
 
 import io.flutter.embedding.android.FlutterActivity
 

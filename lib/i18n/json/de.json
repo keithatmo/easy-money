@@ -179,7 +179,7 @@
     "select-your-currency": "Wähle Deine Währung aus",
     "welcome.subtitle": "Dein persönlicher Finanzmanager",
     "welcome.subtitle2": "100 % geöffnet, 100 % privat",
-    "welcome.footer": "Mit der Anmeldung stimmst Du der <a href='https://github.com/enrique-lozano/Monekin/blob/main/docs/PRIVACY_POLICY.md'>Datenschutzrichtlinie</a> und den <a href='https://github.com/enrique-lozano/Monekin/blob/main/docs/TERMS_OF_USE.md'>Nutzungsbedingungen</a> der App zu",
+    "welcome.footer": "Mit der Anmeldung stimmst Du der <a href='https://github.com/Keith-sys/easy-money/blob/main/docs/PRIVACY_POLICY.md'>Datenschutzrichtlinie</a> und den <a href='https://github.com/Keith-sys/easy-money/blob/main/docs/TERMS_OF_USE.md'>Nutzungsbedingungen</a> der App zu",
     "offline.descr.title": "OFFLINE-KONTO:",
     "offline.descr": "Deine Daten werden nur auf Deinem Gerät gespeichert und sind sicher, solange Du die App nicht deinstallieren oder das Telefon wechselst. ",
     "offline.start": "Sitzung offline starten",
@@ -189,7 +189,7 @@
     "sl2Descr": "Deine Daten gehören nur Dir. ",
     "sl2Descr2": "Außerdem ist der Quellcode der Anwendung öffentlich, jeder kann daran mitarbeiten und sehen, wie es funktioniert",
     "lastSlideTitle": "Alles bereit",
-    "lastSlideDescr": "Mit Monekin kannst Du endlich die finanzielle Unabhängigkeit erreichen, die Du dir so sehr wünschst. ",
+    "lastSlideDescr": "Mit EasyMoney kannst Du endlich die finanzielle Unabhängigkeit erreichen, die Du dir so sehr wünschst. ",
     "lastSlideDescr2": "Wir hoffen, dass Du Deine Erfahrung genießet! Zögerne nicht, uns im Falle von Fragen oder Vorschlägen zu kontaktieren..."
   },
   "HOME": {
@@ -223,7 +223,7 @@
     "my-accounts": "Meine Konten",
     "active-accounts": "Aktive Konten",
     "no-accounts": "Es wurden noch keine Konten erstellt",
-    "no-accounts.descr": "Beginne, die ganze Magie von Monekin zu nutzen. ",
+    "no-accounts.descr": "Beginne, die ganze Magie von EasyMoney zu nutzen. ",
     "last-transactions": "Letzte Transaktionen",
     "should-create-account.header": "Hoppla!",
     "should-create-account.message": "Du musst über mindestens ein nicht archiviertes Konto verfügen, bevor Du mit der Erstellung von Transaktionen beginnen kannst"
@@ -1329,8 +1329,8 @@
       "title": "Daten importieren",
       "title.short": "Import",
       "restore-backup": "Sicherung wiederherstellen",
-      "restore-backup-descr": "Importiere eine zuvor gespeicherte Datenbank von Monekin. Diese Aktion ersetzt alle aktuellen Anwendungsdaten durch die neuen Daten",
-      "restore-backup-warn.description": "Beim Importieren einer neuen Datenbank gehen alle derzeit in der App gespeicherten Daten verloren. Es wird empfohlen, eine Sicherungskopie zu erstellen, bevor Du fortfährst. Lade hier keine Dateien hoch, deren Herkunft Du nicht kennst. Lade nur Dateien hoch, die Du zuvor von Monekin heruntergeladen hast.",
+      "restore-backup-descr": "Importiere eine zuvor gespeicherte Datenbank von EasyMoney. Diese Aktion ersetzt alle aktuellen Anwendungsdaten durch die neuen Daten",
+      "restore-backup-warn.description": "Beim Importieren einer neuen Datenbank gehen alle derzeit in der App gespeicherten Daten verloren. Es wird empfohlen, eine Sicherungskopie zu erstellen, bevor Du fortfährst. Lade hier keine Dateien hoch, deren Herkunft Du nicht kennst. Lade nur Dateien hoch, die Du zuvor von EasyMoney heruntergeladen hast.",
       "restore-backup-warn.title": "Alle Daten überschreiben",
       "select-other-file": "Andere Datei auswählen",
       "tap-to-select-file": "Tippe, um eine Datei auszuwählen",
@@ -1367,7 +1367,7 @@
         "success": "Erfolgreich {{x}} Transaktionen importiert"
       },
       "success": "Der Import wurde erfolgreich durchgeführt",
-      "error": "Fehler beim Importieren der Datei. Bitte kontaktiere den Entwickler lozin.technologies@gmail.com",
+      "error": "Fehler beim Importieren der Datei. Bitte kontaktiere den Entwickler github.com/Keith-sys/easy-money/issues",
       "cancelled": "Der Import wurde vom Benutzer abgebrochen"
     },
     "ABOUT": {
@@ -1392,7 +1392,7 @@
         "section": "Sprache und Texte",
         "title": "App-Sprache",
         "descr": "Sprache, in der die Texte in der App angezeigt werden",
-        "help": "Wenn an den Übersetzungen dieser App mitarbeiten möchten, kannst du dich an <a href='https://github.com/enrique-lozano/Monekin/tree/main/lib/i18n'>unser Beschreibung</a> wenden"
+        "help": "Wenn an den Übersetzungen dieser App mitarbeiten möchten, kannst du dich an <a href='https://github.com/Keith-sys/easy-money/tree/main/lib/i18n'>unser Beschreibung</a> wenden"
       },
       "LOCALE": {
         "title": "Region",
@@ -1493,7 +1493,7 @@
     },
     "ABOUT_US": {
       "display": "App-Informationen",
-      "description": "Finden Sie die Bedingungen von Monekin und wichtige Informationen, und nehmen Sie Kontakt auf, um Fehler zu melden oder Ideen zu teilen",
+      "description": "Finden Sie die Bedingungen von EasyMoney und wichtige Informationen, und nehmen Sie Kontakt auf, um Fehler zu melden oder Ideen zu teilen",
       "LEGAL": {
         "display": "Rechtliche Informationen",
         "privacy": "Datenschutzrichtlinie",
@@ -1503,20 +1503,20 @@
       "PROJECT": {
         "display": "Projekt",
         "contributors": "Mitarbeiter",
-        "contributors.descr": "Alle Entwickler, die Monekin wachsen lassen haben",
+        "contributors.descr": "Alle Entwickler, die EasyMoney wachsen lassen haben",
         "contact": "Kontaktiere uns"
       }
     },
     "HELP_US": {
       "display": "Hilf uns",
-      "description": "Finde heraus, wie Du Monekin dabei helfen kannst, immer besser zu werden",
+      "description": "Finde heraus, wie Du EasyMoney dabei helfen kannst, immer besser zu werden",
       "rate-us": "Bewerte uns",
       "rate-us.descr": "Jede Hilfe ist willkommen!",
-      "share": "Teile  Monekin",
+      "share": "Teile  EasyMoney",
       "share.descr": "Teile  unsere App mit Freunden und Familie",
-      "share.text": "Monekin! ",
+      "share.text": "EasyMoney! ",
       "thanks": "Danke schön!",
-      "thanks_long": "Deine Beiträge zu Monekin und anderen großen und kleinen Open-Source-Projekten machen großartige Projekte wie dieses möglich. Danke, dass Du dir die Zeit nimmst teilzunehmen",
+      "thanks_long": "Deine Beiträge zu EasyMoney und anderen großen und kleinen Open-Source-Projekten machen großartige Projekte wie dieses möglich. Danke, dass Du dir die Zeit nimmst teilzunehmen",
       "donate": "Mache eine Spende",
       "donate.descr": "Mit Deiner Spende trägst dazu bei, dass die App weiterhin verbessert wird. Was gibt es Schöneres, als sich für die geleistete Arbeit zu bedanken, indem man mich zu einem Kaffee einlädt?",
       "donate.success": "Spende erfolgt. Herzlichen Dank für Deine Beitrag! ❤️",

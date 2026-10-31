@@ -179,7 +179,7 @@
     "select-your-currency": "Sélectionnez votre devise",
     "welcome.subtitle": "Votre gestionnaire de finances personnelles",
     "welcome.subtitle2": "100 % open, 100 % privé",
-    "welcome.footer": "En vous connectant, vous acceptez la <a href='https://github.com/enrique-lozano/Monekin/blob/main/docs/PRIVACY_POLICY.md'>politique de confidentialité</a> et les <a href='https://github.com/enrique-lozano/Monekin/blob/main/docs/TERMS_OF_USE.md'>conditions d'utilisation</a> de l'application",
+    "welcome.footer": "En vous connectant, vous acceptez la <a href='https://github.com/Keith-sys/easy-money/blob/main/docs/PRIVACY_POLICY.md'>politique de confidentialité</a> et les <a href='https://github.com/Keith-sys/easy-money/blob/main/docs/TERMS_OF_USE.md'>conditions d'utilisation</a> de l'application",
     "offline.descr.title": "COMPTE HORS LIGNE :",
     "offline.descr": "Vos données ne seront stockées que sur votre appareil, et seront en sécurité tant que vous ne désinstallez pas l'application ou ne changez pas de téléphone. Pour éviter toute perte de données, il est recommandé de réaliser régulièrement une sauvegarde depuis les paramètres de l'application.",
     "offline.start": "Démarrer une session hors ligne",
@@ -189,7 +189,7 @@
     "sl2Descr": "Vos données n'appartiennent qu'à vous. Nous stockons les informations directement sur votre appareil, sans passer par des serveurs externes. Cela permet d'utiliser l'application même sans Internet.",
     "sl2Descr2": "De plus, le code source de l'application est public ; tout le monde peut y collaborer et voir comment elle fonctionne.",
     "lastSlideTitle": "Tout est prêt",
-    "lastSlideDescr": "Avec Monekin, vous pouvez enfin atteindre l'indépendance financière que vous désirez tant. Vous disposerez de graphiques, budgets, conseils, statistiques et bien plus encore sur votre argent.",
+    "lastSlideDescr": "Avec EasyMoney, vous pouvez enfin atteindre l'indépendance financière que vous désirez tant. Vous disposerez de graphiques, budgets, conseils, statistiques et bien plus encore sur votre argent.",
     "lastSlideDescr2": "Nous espérons que vous apprécierez votre expérience ! N'hésitez pas à nous contacter en cas de doutes, de suggestions..."
   },
   "HOME": {
@@ -223,7 +223,7 @@
     "my-accounts": "Mes comptes",
     "active-accounts": "Comptes actifs",
     "no-accounts": "Aucun compte créé pour le moment",
-    "no-accounts.descr": "Commencez à profiter de toute la magie de Monekin. Créez au moins un compte pour commencer à ajouter des transactions.",
+    "no-accounts.descr": "Commencez à profiter de toute la magie de EasyMoney. Créez au moins un compte pour commencer à ajouter des transactions.",
     "last-transactions": "Dernières transactions",
     "should-create-account.header": "Oups !",
     "should-create-account.message": "Vous devez avoir au moins un compte non archivé avant de pouvoir créer des transactions"
@@ -251,7 +251,7 @@
       },
       "descr": {
         "insufficient_data": "On dirait que nous n'avons pas assez de dépenses pour calculer votre santé financière. Ajoutez quelques dépenses/recettes sur cette période pour que nous puissions vous aider !",
-        "very_good": "Félicitations ! Votre santé financière est excellente. Nous espérons que vous continuerez sur cette lancée et à apprendre avec Monekin.",
+        "very_good": "Félicitations ! Votre santé financière est excellente. Nous espérons que vous continuerez sur cette lancée et à apprendre avec EasyMoney.",
         "good": "Super ! Votre santé financière est bonne. Visitez l'onglet d'analyse pour voir comment économiser encore plus !",
         "normal": "Votre santé financière est plus ou moins dans la moyenne de la population pour cette période.",
         "bad": "Il semble que votre situation financière ne soit pas encore optimale. Explorez le reste des graphiques pour en savoir plus sur vos finances.",
@@ -536,7 +536,7 @@
       "reconciled": "Rapprochée",
       "reconciled.descr": "Cette transaction a déjà été validée et correspond à une transaction réelle de votre banque",
       "unreconciled": "Non rapprochée",
-      "unreconciled.descr": "Cette transaction n'a pas encore été validée et n'apparaît donc pas encore dans vos comptes bancaires réels. Cependant, elle est prise en compte pour le calcul des soldes et des statistiques dans Monekin",
+      "unreconciled.descr": "Cette transaction n'a pas encore été validée et n'apparaît donc pas encore dans vos comptes bancaires réels. Cependant, elle est prise en compte pour le calcul des soldes et des statistiques dans EasyMoney",
       "pending": "En attente",
       "pending.descr": "Cette transaction est en attente et ne sera donc pas prise en compte dans le calcul des soldes et des statistiques",
       "voided": "Annulée",
@@ -1322,14 +1322,14 @@
       "send_file": "Envoyer le fichier",
       "see_folder": "Voir le dossier",
       "success": "Fichier enregistré avec succès dans {{x}}",
-      "error": "Erreur lors du téléchargement du fichier. Veuillez contacter le développeur via lozin.technologies@gmail.com"
+      "error": "Erreur lors du téléchargement du fichier. Veuillez contacter le développeur via github.com/Keith-sys/easy-money/issues"
     },
     "IMPORT": {
       "title": "Importer vos données",
       "title.short": "Importer",
       "restore-backup": "Restaurer une sauvegarde",
-      "restore-backup-descr": "Importez une base de données Monekin préalablement sauvegardée. Cette action remplacera toutes les données actuelles de l'application par les nouvelles données",
-      "restore-backup-warn.description": "Lors de l'import d'une nouvelle base de données, vous perdrez toutes les données actuellement enregistrées dans l'application. Il est recommandé de réaliser une sauvegarde avant de continuer. N'importez ici aucun fichier dont vous ne connaissez pas l'origine ; importez uniquement des fichiers que vous avez préalablement téléchargés depuis Monekin",
+      "restore-backup-descr": "Importez une base de données EasyMoney préalablement sauvegardée. Cette action remplacera toutes les données actuelles de l'application par les nouvelles données",
+      "restore-backup-warn.description": "Lors de l'import d'une nouvelle base de données, vous perdrez toutes les données actuellement enregistrées dans l'application. Il est recommandé de réaliser une sauvegarde avant de continuer. N'importez ici aucun fichier dont vous ne connaissez pas l'origine ; importez uniquement des fichiers que vous avez préalablement téléchargés depuis EasyMoney",
       "restore-backup-warn.title": "Écraser toutes les données",
       "select-other-file": "Sélectionner un autre fichier",
       "tap-to-select-file": "Touchez pour sélectionner un fichier",
@@ -1366,7 +1366,7 @@
         "success": "{{x}} transactions importées avec succès"
       },
       "success": "Import réalisé avec succès",
-      "error": "Erreur lors de l'import du fichier. Veuillez contacter le développeur via lozin.technologies@gmail.com"
+      "error": "Erreur lors de l'import du fichier. Veuillez contacter le développeur via github.com/Keith-sys/easy-money/issues"
     },
     "ABOUT": {
       "title": "Informations sur votre base de données",
@@ -1390,7 +1390,7 @@
         "section": "Langue et textes",
         "title": "Langue de l'application",
         "descr": "Langue dans laquelle les textes seront affichés dans l'application",
-        "help": "Si vous souhaitez contribuer aux traductions de cette application, vous pouvez consulter <a href='https://github.com/enrique-lozano/Monekin/tree/main/lib/i18n'>notre guide</a>"
+        "help": "Si vous souhaitez contribuer aux traductions de cette application, vous pouvez consulter <a href='https://github.com/Keith-sys/easy-money/tree/main/lib/i18n'>notre guide</a>"
       },
       "LOCALE": {
         "title": "Région",
@@ -1491,7 +1491,7 @@
     },
     "ABOUT_US": {
       "display": "Informations sur l'application",
-      "description": "Trouvez les conditions de Monekin, des informations importantes, et connectez-vous en signalant des bugs ou en partageant des idées",
+      "description": "Trouvez les conditions de EasyMoney, des informations importantes, et connectez-vous en signalant des bugs ou en partageant des idées",
       "LEGAL": {
         "display": "Informations légales",
         "privacy": "Politique de confidentialité",
@@ -1501,20 +1501,20 @@
       "PROJECT": {
         "display": "Projet",
         "contributors": "Collaborateurs",
-        "contributors.descr": "Tous les développeurs qui ont fait grandir Monekin",
+        "contributors.descr": "Tous les développeurs qui ont fait grandir EasyMoney",
         "contact": "Contactez-nous"
       }
     },
     "HELP_US": {
       "display": "Aidez-nous",
-      "description": "Découvrez comment vous pouvez aider Monekin à devenir toujours meilleur",
+      "description": "Découvrez comment vous pouvez aider EasyMoney à devenir toujours meilleur",
       "rate-us": "Notez-nous",
       "rate-us.descr": "Toutes les notes sont les bienvenues !",
-      "share": "Partager Monekin",
+      "share": "Partager EasyMoney",
       "share.descr": "Partagez notre application avec vos amis et votre famille",
-      "share.text": "Monekin ! La meilleure application de finances personnelles. Téléchargez-la ici",
+      "share.text": "EasyMoney ! La meilleure application de finances personnelles. Téléchargez-la ici",
       "thanks": "Merci !",
-      "thanks_long": "Vos contributions à Monekin et aux autres projets open source, grandes ou petites, rendent possibles de super projets comme celui-ci. Merci de prendre le temps de contribuer.",
+      "thanks_long": "Vos contributions à EasyMoney et aux autres projets open source, grandes ou petites, rendent possibles de super projets comme celui-ci. Merci de prendre le temps de contribuer.",
       "donate": "Faire un don",
       "donate.descr": "Avec votre don, vous aiderez l'application à continuer de recevoir des améliorations. Quelle meilleure façon de remercier le travail accompli qu'en m'invitant à un café ?",
       "donate.success": "Don effectué. Merci beaucoup pour votre contribution ! ❤️",

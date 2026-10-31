@@ -1,4 +1,4 @@
-# Translations Contributing Guide for Monekin
+# Translations Contributing Guide for EasyMoney
 
 Welcome! This guide explains how you can contribute in our app translations. We welcome both technical and non-technical contributors to improve and add translations. Thank you for helping make this app accessible to more people!
 
@@ -64,12 +64,12 @@ If you are not familiar with GitHub or JSON, don’t worry! Follow these steps:
 
 3. **Save your changes**.
 
-4. **Send the file via email**:
-   - You could email your new translations files to **lozin.technologies@gmail.com** using as the subject line something like: _Translation Contribution for [Language]_.
+4. **Send the file**:
+   - Attach your new translation file to an [issue](https://github.com/Keith-sys/easy-money/issues) titled something like: _Translation Contribution for [Language]_.
 
 ### For Technical Contributors
 
-If you are familiar with GitHub and JSON files, please follow the [developer contribution guide](https://github.com/enrique-lozano/Monekin/blob/main/docs/CODE_CONTRIBUTING.md) to fork the project, add/modify your translations, and create a Pull Request (PR).
+If you are familiar with GitHub and JSON files, please follow the [developer contribution guide](https://github.com/Keith-sys/easy-money/blob/main/docs/CODE_CONTRIBUTING.md) to fork the project, add/modify your translations, and create a Pull Request (PR).
 
 If you want to apply and view your new generated/edited translations in your local project you should run:
 
@@ -87,7 +87,7 @@ You can learn more about the slang library tools in the [docs](https://github.co
 - **Maintain formatting**: Be careful not to add or remove commas, braces, or other symbols.
 - **Keep it consistent**: Match the tone and style of the existing translations.
 - **Test your translations**: Read them aloud to ensure they sound natural.
-- **Ask questions**: If something is unclear, feel free to write in the [Monekin Forum](https://github.com/enrique-lozano/Monekin/discussions/categories/q-a).
+- **Ask questions**: If something is unclear, feel free to write in the [EasyMoney Forum](https://github.com/Keith-sys/easy-money/discussions/categories/q-a).
 
 ---
 
@@ -101,7 +101,6 @@ You can learn more about the slang library tools in the [docs](https://github.co
 
 If you have any doubts or need further guidance, feel free to ask! You can:
 
-- **Post on the Forum**: Join discussions or raise your queries in our [community forum](https://github.com/enrique-lozano/Monekin/discussions).
-- **Contact Directly**: Reach out to me via email at [lozin.technologies@gmail.com].
+- **Open an issue**: Raise your question in the [issue tracker](https://github.com/Keith-sys/easy-money/issues).
 
-We’re here to help and excited to see your contributions to Monekin!
+We’re here to help and excited to see your contributions to EasyMoney!
