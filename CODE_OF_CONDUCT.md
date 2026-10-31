@@ -60,8 +60,8 @@ representative at an online or offline event.
 ## Enforcement
 
 Instances of abusive, harassing, or otherwise unacceptable behavior may be
-reported to the community leaders responsible for enforcement at
-[lozin.technologies@gmail.com](mailto:lozin.technologies@gmail.com).
+reported to the community leaders responsible for enforcement by opening an
+issue in the [issue tracker](https://github.com/Keith-sys/easy-money/issues).
 All complaints will be reviewed and investigated promptly and fairly.
 
 All community leaders are obligated to respect the privacy and security of the

@@ -1,6 +1,6 @@
 # Investments, Securities & Assets
 
-This document explains the mental model behind everything Monekin knows about **what you own**: cash accounts, investment portfolios, market instruments and physical property.
+This document explains the mental model behind everything EasyMoney knows about **what you own**: cash accounts, investment portfolios, market instruments and physical property.
 
 It is written for two audiences at once. The prose describes the concepts as a user experiences them; the `> Implementation` notes point developers at the tables, services and formulas behind each concept. Read the first half if you only want to understand the app, the whole thing if you are going to touch the code.
 
@@ -86,7 +86,7 @@ It carries the latest known price (`currentPrice` + `priceDate`) so that lists a
 
 Every price you record for a security is kept as a dated observation, which is what makes the price chart and every historical valuation possible. The most recent observation is mirrored into `securities.currentPrice`/`priceDate`.
 
-Prices are entered manually (Monekin is offline-first), either one at a time or by importing a CSV. Editing history retroactively changes every past chart and statistic that depends on it — that is the point.
+Prices are entered manually (EasyMoney is offline-first), either one at a time or by importing a CSV. Editing history retroactively changes every past chart and statistic that depends on it — that is the point.
 
 > **Implementation:** `securityPrices`. The price used at date *t* is the latest row with `date <= t`, falling back to `securities.currentPrice`.
 

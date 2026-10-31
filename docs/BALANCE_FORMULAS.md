@@ -1,6 +1,6 @@
 # Balance Formulas
 
-This document describes how account balances, portfolio values, asset values, and **net worth** are computed in Monekin.
+This document describes how account balances, portfolio values, asset values, and **net worth** are computed in EasyMoney.
 
 For the concepts behind these numbers (securities, holdings, tracking modes, snapshots), see [INVESTMENTS_AND_ASSETS.md](./INVESTMENTS_AND_ASSETS.md).
 

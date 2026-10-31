@@ -2,7 +2,7 @@
 setlocal
 
 :: ─── Config ───────────────────────────────────────────────────────────────────
-set APP_NAME=Monekin
+set APP_NAME=EasyMoney
 set REPO_ROOT=%~dp0..
 set RELEASES=%REPO_ROOT%\..\.releases\%APP_NAME%
 

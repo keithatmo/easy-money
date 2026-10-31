@@ -135,8 +135,8 @@ class _ExportDataPageState extends State<ExportDataPage> {
         final timestamp = DateTime.now().millisecondsSinceEpoch;
 
         final fileName = selectedExportFormat == _ExportFormats.csv
-            ? 'monekin_export_$timestamp.csv'
-            : 'monekin_export_$timestamp.db';
+            ? 'easymoney_export_$timestamp.csv'
+            : 'easymoney_export_$timestamp.db';
 
         final mimeType = selectedExportFormat == _ExportFormats.csv
             ? 'text/csv'
