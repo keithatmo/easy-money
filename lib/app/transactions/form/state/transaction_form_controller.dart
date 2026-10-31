@@ -7,6 +7,7 @@ import 'package:flutter/services.dart';
 import 'package:monekin/app/accounts/account_selector.dart';
 import 'package:monekin/app/accounts/details/holdings_card.dart';
 import 'package:monekin/app/categories/selectors/category_picker.dart';
+import 'package:monekin/app/institutions/institution_selector.dart';
 import 'package:monekin/app/tags/tags_selector.modal.dart';
 import 'package:monekin/app/transactions/form/dialogs/amount_selector.dart';
 import 'package:monekin/app/transactions/form/dialogs/evaluate_expression.dart';
@@ -17,6 +18,7 @@ import 'package:monekin/core/database/services/account/security_service.dart';
 import 'package:monekin/core/database/services/category/category_service.dart';
 import 'package:monekin/core/database/services/currency/currency_service.dart';
 import 'package:monekin/core/database/services/exchange-rate/exchange_rate_service.dart';
+import 'package:monekin/core/database/services/institution/institution_exchange_rate_service.dart';
 import 'package:monekin/core/database/services/tags/tags_service.dart';
 import 'package:monekin/core/database/services/transaction/transaction_service.dart';
 import 'package:monekin/core/database/services/user-setting/default_transaction_values.service.dart';
@@ -36,6 +38,7 @@ import 'package:monekin/core/models/transaction/transaction_type.enum.dart';
 import 'package:monekin/core/presentation/animations/shake_widget.dart';
 import 'package:monekin/core/presentation/helpers/snackbar.dart';
 import 'package:monekin/core/routes/route_utils.dart';
+import 'package:monekin/core/utils/logger.dart';
 import 'package:monekin/core/utils/uuid.dart';
 import 'package:monekin/i18n/generated/translations.g.dart';
 
@@ -283,21 +286,63 @@ class TransactionFormController extends ChangeNotifier {
   Account? get effectiveTransferToAccount =>
       _dualLegFlowReversed ? fromAccount : transferAccount;
 
+  /// Choice of the user, null while the transfer follows its origin account.
+  ({String? id})? _institutionOverride;
+
+  /// Financial institution whose rates apply to this transfer: the one picked
+  /// by the user, otherwise the one that holds the origin account. Null means
+  /// the central bank rate is used.
+  String? get transferInstitutionId => _institutionOverride != null
+      ? _institutionOverride!.id
+      : effectiveTransferFromAccount?.institutionId;
+
   /// Rate to convert the transfer amount from the origin to the destination
   /// currency at [date] (1 when they match or an account is missing).
-  Stream<double> get transferRate {
+  Stream<double> get transferRate => transferRateQuote.map((q) => q.rate);
+
+  /// Same as [transferRate], also telling where the rate comes from.
+  ///
+  /// The financial institution of the transfer decides the rate when it has a
+  /// quote for these currencies. Otherwise it is the central bank rate, which
+  /// is also what balances and statistics use.
+  Stream<TransferRateQuote> get transferRateQuote async* {
     final from = effectiveTransferFromAccount;
     final to = effectiveTransferToAccount;
 
     if (from == null || to == null || from.currency.code == to.currency.code) {
-      return Stream.value(1);
+      yield const TransferRateQuote(rate: 1, fromInstitution: false);
+      return;
     }
 
-    return ExchangeRateService.instance.calculateExchangeRate(
-      fromCurrency: from.currency.code,
-      toCurrency: to.currency.code,
-      date: date,
-    );
+    final institutionId = transferInstitutionId;
+
+    if (institutionId != null) {
+      final baseCurrency = await CurrencyService.instance
+          .ensureAndGetPreferredCurrency()
+          .first;
+
+      final institutionRate = await InstitutionExchangeRateService.instance
+          .getTransferRate(
+            institutionId: institutionId,
+            fromCurrency: from.currency.code,
+            toCurrency: to.currency.code,
+            baseCurrency: baseCurrency.code,
+            date: date,
+          );
+
+      if (institutionRate != null) {
+        yield TransferRateQuote(rate: institutionRate, fromInstitution: true);
+        return;
+      }
+    }
+
+    yield* ExchangeRateService.instance
+        .calculateExchangeRate(
+          fromCurrency: from.currency.code,
+          toCurrency: to.currency.code,
+          date: date,
+        )
+        .map((rate) => TransferRateQuote(rate: rate, fromInstitution: false));
   }
 
   MoneyTransaction? get transactionToEdit => _transactionToEdit;
@@ -575,6 +620,7 @@ class TransactionFormController extends ChangeNotifier {
     if (!transactionType.isTransfer) return;
 
     _dualLegFlowReversed = !_dualLegFlowReversed;
+    _institutionOverride = null;
     valueInDestinyController.clear();
 
     HapticFeedback.mediumImpact();
@@ -713,6 +759,41 @@ class TransactionFormController extends ChangeNotifier {
     return edit.value;
   }
 
+  /// Keeps the rate a new transfer used as that day's quote of its financial
+  /// institution, so the next transfer starts from it.
+  ///
+  /// A rate that merely fell back to the central bank is not the
+  /// institution's, so it is only kept when the user typed the amount or the
+  /// institution itself provided the rate. This is a convenience on top of a
+  /// transfer that is already saved, so a failure must not undo it.
+  Future<void> _rememberInstitutionRate({
+    required Account from,
+    required Account to,
+    required double appliedRate,
+    required bool worthRemembering,
+  }) async {
+    final institutionId = transferInstitutionId;
+
+    if (institutionId == null || !worthRemembering) return;
+
+    try {
+      final baseCurrency = await CurrencyService.instance
+          .ensureAndGetPreferredCurrency()
+          .first;
+
+      await InstitutionExchangeRateService.instance.recordTransferRate(
+        institutionId: institutionId,
+        fromCurrency: from.currency.code,
+        toCurrency: to.currency.code,
+        baseCurrency: baseCurrency.code,
+        appliedRate: appliedRate,
+        date: date,
+      );
+    } catch (error) {
+      Logger.printDebug('Could not keep the institution rate: $error');
+    }
+  }
+
   Future<void> submitForm(BuildContext context) async {
     if (isSecurityTradeInvestment) {
       await _submitSecurityTrade(context);
@@ -773,12 +854,15 @@ class TransactionFormController extends ChangeNotifier {
     // Without it the balance would credit the origin amount unconverted
     double? valueInDestiny = valueInDestinyToNumber;
     final transferTo = effectiveTransferToAccount;
+    final userTypedDestiny = valueInDestiny != null;
+    TransferRateQuote? quote;
 
     if (transactionType.isTransfer &&
-        valueInDestiny == null &&
         transferTo != null &&
         transferTo.currency.code != postingFrom!.currency.code) {
-      valueInDestiny = (transactionValue.abs() * await transferRate.first)
+      quote = await transferRateQuote.first;
+
+      valueInDestiny ??= (transactionValue.abs() * quote.rate)
           .roundWithDecimals(transferTo.currency.decimalPlaces);
     }
 
@@ -822,6 +906,15 @@ class TransactionFormController extends ChangeNotifier {
 
     await postCall
         .then((value) async {
+          if (!isEditMode && quote != null && valueInDestiny != null) {
+            await _rememberInstitutionRate(
+              from: postingFrom,
+              to: transferTo!,
+              appliedRate: valueInDestiny / transactionValue.abs(),
+              worthRemembering: userTypedDestiny || quote.fromInstitution,
+            );
+          }
+
           final db = AppDB.instance;
           final existingTags = _transactionToEdit?.tags ?? [];
           final tagsToRemove = existingTags
@@ -1136,11 +1229,13 @@ class TransactionFormController extends ChangeNotifier {
 
   void setFromAccount(Account? a) {
     fromAccount = a;
+    _institutionOverride = null;
     _safeNotify();
   }
 
   void setTransferAccount(Account? a) {
     transferAccount = a;
+    _institutionOverride = null;
     _safeNotify();
   }
 
@@ -1288,6 +1383,62 @@ class TransactionFormController extends ChangeNotifier {
     );
   }
 
+  Future<void> pickTransferInstitution(BuildContext context) async {
+    final selected = await showInstitutionSelector(
+      context,
+      selectedId: transferInstitutionId,
+    );
+
+    if (selected == null) return;
+
+    setTransferInstitution(selected.id);
+  }
+
+  /// Uses the rates of [institutionId] for this transfer, or the central bank
+  /// rate when it is null, instead of following the origin account.
+  void setTransferInstitution(String? institutionId) {
+    _institutionOverride = (id: institutionId);
+    _safeNotify();
+  }
+
+  /// Lets the user type the rate the institution applied. The destination
+  /// amount is derived from it and kept as a custom amount, so the saved
+  /// transfer records exactly this rate.
+  void openTransferRateSelector(
+    BuildContext context, {
+    required double currentRate,
+  }) {
+    final tr = Translations.of(context);
+    RouteUtils.showResponsiveModal<void>(
+      (dualLegTopIsOutflow ? dualLegBottomCardKey : dualLegTopCardKey)
+              .currentContext ??
+          context,
+      builder: (ctx) => AmountSelector(
+        title: tr.currencies.exchange_rate,
+        initialAmount: currentRate,
+        enableSignToggleButton: false,
+        currency: null,
+        onSubmit: (rate) {
+          applyTransferRate(rate);
+          RouteUtils.popRoute();
+        },
+      ),
+    );
+  }
+
+  void applyTransferRate(double rate) {
+    final source = transactionValue.abs();
+    final decimals = effectiveTransferToAccount?.currency.decimalPlaces ?? 2;
+
+    if (rate <= 0 || source <= 0) return;
+
+    _customTransferAmounts = true;
+    valueInDestinyController.text = formatMoneyAmountPlain(
+      double.parse((source * rate).toStringAsFixed(decimals)),
+    );
+    _safeNotify();
+  }
+
   void openDualLegTopAmountSelector(
     BuildContext context, {
     double defaultDestinationAmount = 0,
@@ -1338,4 +1489,14 @@ class TransactionFormController extends ChangeNotifier {
       ),
     );
   }
+}
+
+/// The rate of a transfer and whether a financial institution provided it.
+class TransferRateQuote {
+  const TransferRateQuote({required this.rate, required this.fromInstitution});
+
+  final double rate;
+
+  /// False for the central bank rate.
+  final bool fromInstitution;
 }

@@ -3,6 +3,7 @@ import 'package:monekin/app/transactions/form/state/transaction_form_controller.
 import 'package:monekin/app/transactions/form/widgets/transaction_form_amount_block.dart';
 import 'package:monekin/core/database/app_db.dart';
 import 'package:monekin/core/database/services/account/account_service.dart';
+import 'package:monekin/core/database/services/institution/financial_institution_service.dart';
 import 'package:monekin/core/models/account/account.dart';
 import 'package:monekin/core/models/supported-icon/icon_displayer.dart';
 import 'package:monekin/core/presentation/animations/animated_expanded.dart';
@@ -69,7 +70,8 @@ class _DualLegBody extends StatelessWidget {
     final topOut = c.dualLegTopIsOutflow;
     final custom = c.customTransferAmounts;
 
-    Widget buildLegs(double rate) {
+    Widget buildLegs(TransferRateQuote quote) {
+      final rate = quote.rate;
       final sourceAmount = c.transactionValue.abs();
       final defaultDest = sourceAmount * rate;
       final destAmount = c.valueInDestinyToNumber ?? defaultDest;
@@ -130,8 +132,21 @@ class _DualLegBody extends StatelessWidget {
                   active: custom,
                   onPressed: () => c.setCustomTransferAmounts(!custom),
                 ),
-                if (differentCurrency)
-                  _FxChip(rate: rate, appliedRate: appliedRate),
+                if (differentCurrency) ...[
+                  _InstitutionChip(
+                    institutionId: c.transferInstitutionId,
+                    onTap: () => c.pickTransferInstitution(context),
+                  ),
+                  _FxChip(
+                    rate: rate,
+                    appliedRate: appliedRate,
+                    fromInstitution: quote.fromInstitution,
+                    onTap: () => c.openTransferRateSelector(
+                      context,
+                      currentRate: appliedRate ?? rate,
+                    ),
+                  ),
+                ],
                 if (showDifference)
                   _InfoChip(
                     label:
@@ -164,13 +179,15 @@ class _DualLegBody extends StatelessWidget {
     }
 
     if (differentCurrency) {
-      return StreamBuilder<double>(
-        stream: c.transferRate,
-        builder: (context, snap) => buildLegs(snap.data ?? 1),
+      return StreamBuilder<TransferRateQuote>(
+        stream: c.transferRateQuote,
+        builder: (context, snap) => buildLegs(
+          snap.data ?? const TransferRateQuote(rate: 1, fromInstitution: false),
+        ),
       );
     }
 
-    return buildLegs(1);
+    return buildLegs(const TransferRateQuote(rate: 1, fromInstitution: false));
   }
 }
 
@@ -484,48 +501,90 @@ class _CustomAmountsChip extends StatelessWidget {
 }
 
 class _InfoChip extends StatelessWidget {
-  const _InfoChip({required this.label, this.icon});
+  const _InfoChip({required this.label, this.icon, this.onTap});
 
   final String label;
   final IconData? icon;
+  final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
 
-    return DecoratedBox(
-      decoration: ShapeDecoration(
-        color: theme.colorScheme.surfaceContainerHigh,
-        shape: const StadiumBorder(),
-      ),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          spacing: 6,
-          children: [
-            if (icon != null)
-              Icon(icon, size: 16, color: theme.colorScheme.onSurfaceVariant),
-            Text(
-              label,
-              maxLines: 1,
-              softWrap: false,
-              style: theme.textTheme.labelLarge?.copyWith(
-                fontWeight: FontWeight.w600,
+    return Material(
+      color: theme.colorScheme.surfaceContainerHigh,
+      shape: const StadiumBorder(),
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: onTap,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            spacing: 6,
+            children: [
+              if (icon != null)
+                Icon(icon, size: 16, color: theme.colorScheme.onSurfaceVariant),
+              Text(
+                label,
+                maxLines: 1,
+                softWrap: false,
+                style: theme.textTheme.labelLarge?.copyWith(
+                  fontWeight: FontWeight.w600,
+                ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );
   }
 }
 
+/// The financial institution whose rate the transfer uses, or the central
+/// bank when there is none.
+class _InstitutionChip extends StatelessWidget {
+  const _InstitutionChip({required this.institutionId, required this.onTap});
+
+  final String? institutionId;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = Translations.of(context);
+    final id = institutionId;
+
+    if (id == null) {
+      return _InfoChip(
+        icon: Icons.account_balance_rounded,
+        label: t.institutions.transfer.central_bank_rate,
+        onTap: onTap,
+      );
+    }
+
+    return StreamBuilder(
+      stream: FinancialInstitutionService.instance.getInstitutionById(id),
+      builder: (context, snapshot) => _InfoChip(
+        icon: Icons.account_balance_rounded,
+        label: snapshot.data?.name ?? '…',
+        onTap: onTap,
+      ),
+    );
+  }
+}
+
 class _FxChip extends StatelessWidget {
-  const _FxChip({required this.rate, this.appliedRate});
+  const _FxChip({
+    required this.rate,
+    required this.fromInstitution,
+    required this.onTap,
+    this.appliedRate,
+  });
 
   final double rate;
   final double? appliedRate;
+  final bool fromInstitution;
+  final VoidCallback onTap;
 
   String _formatRate(double rate) => UINumberFormatter.decimal(
     amountToConvert: rate,
@@ -541,8 +600,14 @@ class _FxChip extends StatelessWidget {
         : '${_formatRate(rate)} · ${_formatRate(appliedRate)} ${t.assets.holdings.rate_effective}';
 
     return Tooltip(
-      message: t.currencies.exchange_rate,
-      child: _InfoChip(icon: Icons.swap_horiz_rounded, label: label),
+      message: fromInstitution
+          ? t.institutions.transfer.rate_of_institution
+          : t.institutions.transfer.rate_of_central_bank,
+      child: _InfoChip(
+        icon: Icons.swap_horiz_rounded,
+        label: label,
+        onTap: onTap,
+      ),
     );
   }
 }

@@ -845,6 +845,11 @@
       "name-hint": "E.g.: My bank",
       "select-icon": "Select an icon for the financial institution"
     },
+    "TRANSFER": {
+      "central-bank-rate": "Central bank rate",
+      "rate-of-institution": "Rate of the financial institution. Tap to enter the rate you were given",
+      "rate-of-central-bank": "Central bank rate. Tap to enter the rate you were given"
+    },
     "RATES": {
       "add": "Add rate",
       "buy": "Buy rate",
