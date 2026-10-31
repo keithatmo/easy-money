@@ -40,6 +40,21 @@ class FinancialInstitutionService {
     return institution;
   }
 
+  /// Whether another institution (not [exceptId]) already uses [name].
+  Future<bool> nameExists(String name, {String? exceptId}) async {
+    final found =
+        await (db.select(db.financialInstitutions)..where(
+              (i) =>
+                  i.name.equals(name.trim()) &
+                  (exceptId == null
+                      ? const Constant(true)
+                      : i.id.equals(exceptId).not()),
+            ))
+            .get();
+
+    return found.isNotEmpty;
+  }
+
   Future<bool> updateInstitution(FinancialInstitutionInDB institution) {
     return db.update(db.financialInstitutions).replace(institution);
   }

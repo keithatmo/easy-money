@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:monekin/app/accounts/all_accounts_page.dart';
+import 'package:monekin/app/institutions/institution_list.page.dart';
 import 'package:monekin/app/categories/categories_list_page.dart';
 import 'package:monekin/app/layout/page_framework.dart';
 import 'package:monekin/app/settings/pages/appareance_settings.page.dart';
@@ -94,6 +95,12 @@ class _SettingsPageState extends State<SettingsPage> {
               subtitle: t.settings.app_structures.accounts,
               icon: Icons.account_balance_wallet_rounded,
               onTap: () => RouteUtils.pushRoute(const AllAccountsPage()),
+            ),
+            _SettingRouteTile(
+              title: t.institutions.title,
+              subtitle: t.institutions.descr,
+              icon: Icons.account_balance_rounded,
+              onTap: () => RouteUtils.pushRoute(const InstitutionListPage()),
             ),
             _SettingRouteTile(
               title: t.general.filters,

@@ -83,6 +83,24 @@ void main() {
       );
     });
 
+    test(
+      'knows whether a name is taken, ignoring the one being edited',
+      () async {
+        expect(await institutions.nameExists('Bank A'), isTrue);
+        expect(await institutions.nameExists('  Bank A '), isTrue);
+        expect(await institutions.nameExists('Bank C'), isFalse);
+
+        expect(
+          await institutions.nameExists('Bank A', exceptId: bankA),
+          isFalse,
+        );
+        expect(
+          await institutions.nameExists('Bank A', exceptId: bankB),
+          isTrue,
+        );
+      },
+    );
+
     test('an institution can be renamed and found by id', () async {
       final bank = (await institutions.getInstitutionById(bankA).first)!;
 
