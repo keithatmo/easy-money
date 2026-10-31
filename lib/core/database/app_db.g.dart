@@ -431,6 +431,378 @@ class CurrenciesCompanion extends UpdateCompanion<CurrencyInDB> {
   }
 }
 
+class FinancialInstitutions extends Table
+    with TableInfo<FinancialInstitutions, FinancialInstitutionInDB> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  FinancialInstitutions(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    $customConstraints: 'NOT NULL PRIMARY KEY',
+  );
+  static const VerificationMeta _nameMeta = const VerificationMeta('name');
+  late final GeneratedColumn<String> name = GeneratedColumn<String>(
+    'name',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    $customConstraints: 'UNIQUE NOT NULL',
+  );
+  static const VerificationMeta _iconIdMeta = const VerificationMeta('iconId');
+  late final GeneratedColumn<String> iconId = GeneratedColumn<String>(
+    'iconId',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    $customConstraints: 'NOT NULL',
+  );
+  static const VerificationMeta _colorMeta = const VerificationMeta('color');
+  late final GeneratedColumn<String> color = GeneratedColumn<String>(
+    'color',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    $customConstraints: '',
+  );
+  static const VerificationMeta _displayOrderMeta = const VerificationMeta(
+    'displayOrder',
+  );
+  late final GeneratedColumn<int> displayOrder = GeneratedColumn<int>(
+    'displayOrder',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+    $customConstraints: 'NOT NULL',
+  );
+  @override
+  List<GeneratedColumn> get $columns => [id, name, iconId, color, displayOrder];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'financialInstitutions';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<FinancialInstitutionInDB> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('name')) {
+      context.handle(
+        _nameMeta,
+        name.isAcceptableOrUnknown(data['name']!, _nameMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_nameMeta);
+    }
+    if (data.containsKey('iconId')) {
+      context.handle(
+        _iconIdMeta,
+        iconId.isAcceptableOrUnknown(data['iconId']!, _iconIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_iconIdMeta);
+    }
+    if (data.containsKey('color')) {
+      context.handle(
+        _colorMeta,
+        color.isAcceptableOrUnknown(data['color']!, _colorMeta),
+      );
+    }
+    if (data.containsKey('displayOrder')) {
+      context.handle(
+        _displayOrderMeta,
+        displayOrder.isAcceptableOrUnknown(
+          data['displayOrder']!,
+          _displayOrderMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_displayOrderMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  FinancialInstitutionInDB map(
+    Map<String, dynamic> data, {
+    String? tablePrefix,
+  }) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return FinancialInstitutionInDB(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      name: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}name'],
+      )!,
+      iconId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}iconId'],
+      )!,
+      color: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}color'],
+      ),
+      displayOrder: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}displayOrder'],
+      )!,
+    );
+  }
+
+  @override
+  FinancialInstitutions createAlias(String alias) {
+    return FinancialInstitutions(attachedDatabase, alias);
+  }
+
+  @override
+  bool get dontWriteConstraints => true;
+}
+
+class FinancialInstitutionInDB extends DataClass
+    implements Insertable<FinancialInstitutionInDB> {
+  final String id;
+
+  /// Name of the institution (unique among user institutions)
+  final String name;
+  final String iconId;
+
+  /// If null, an automatic color will be applied
+  final String? color;
+
+  /// The display order when listing institutions
+  final int displayOrder;
+  const FinancialInstitutionInDB({
+    required this.id,
+    required this.name,
+    required this.iconId,
+    this.color,
+    required this.displayOrder,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['name'] = Variable<String>(name);
+    map['iconId'] = Variable<String>(iconId);
+    if (!nullToAbsent || color != null) {
+      map['color'] = Variable<String>(color);
+    }
+    map['displayOrder'] = Variable<int>(displayOrder);
+    return map;
+  }
+
+  FinancialInstitutionsCompanion toCompanion(bool nullToAbsent) {
+    return FinancialInstitutionsCompanion(
+      id: Value(id),
+      name: Value(name),
+      iconId: Value(iconId),
+      color: color == null && nullToAbsent
+          ? const Value.absent()
+          : Value(color),
+      displayOrder: Value(displayOrder),
+    );
+  }
+
+  factory FinancialInstitutionInDB.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return FinancialInstitutionInDB(
+      id: serializer.fromJson<String>(json['id']),
+      name: serializer.fromJson<String>(json['name']),
+      iconId: serializer.fromJson<String>(json['iconId']),
+      color: serializer.fromJson<String?>(json['color']),
+      displayOrder: serializer.fromJson<int>(json['displayOrder']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'name': serializer.toJson<String>(name),
+      'iconId': serializer.toJson<String>(iconId),
+      'color': serializer.toJson<String?>(color),
+      'displayOrder': serializer.toJson<int>(displayOrder),
+    };
+  }
+
+  FinancialInstitutionInDB copyWith({
+    String? id,
+    String? name,
+    String? iconId,
+    Value<String?> color = const Value.absent(),
+    int? displayOrder,
+  }) => FinancialInstitutionInDB(
+    id: id ?? this.id,
+    name: name ?? this.name,
+    iconId: iconId ?? this.iconId,
+    color: color.present ? color.value : this.color,
+    displayOrder: displayOrder ?? this.displayOrder,
+  );
+  FinancialInstitutionInDB copyWithCompanion(
+    FinancialInstitutionsCompanion data,
+  ) {
+    return FinancialInstitutionInDB(
+      id: data.id.present ? data.id.value : this.id,
+      name: data.name.present ? data.name.value : this.name,
+      iconId: data.iconId.present ? data.iconId.value : this.iconId,
+      color: data.color.present ? data.color.value : this.color,
+      displayOrder: data.displayOrder.present
+          ? data.displayOrder.value
+          : this.displayOrder,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('FinancialInstitutionInDB(')
+          ..write('id: $id, ')
+          ..write('name: $name, ')
+          ..write('iconId: $iconId, ')
+          ..write('color: $color, ')
+          ..write('displayOrder: $displayOrder')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(id, name, iconId, color, displayOrder);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is FinancialInstitutionInDB &&
+          other.id == this.id &&
+          other.name == this.name &&
+          other.iconId == this.iconId &&
+          other.color == this.color &&
+          other.displayOrder == this.displayOrder);
+}
+
+class FinancialInstitutionsCompanion
+    extends UpdateCompanion<FinancialInstitutionInDB> {
+  final Value<String> id;
+  final Value<String> name;
+  final Value<String> iconId;
+  final Value<String?> color;
+  final Value<int> displayOrder;
+  final Value<int> rowid;
+  const FinancialInstitutionsCompanion({
+    this.id = const Value.absent(),
+    this.name = const Value.absent(),
+    this.iconId = const Value.absent(),
+    this.color = const Value.absent(),
+    this.displayOrder = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  FinancialInstitutionsCompanion.insert({
+    required String id,
+    required String name,
+    required String iconId,
+    this.color = const Value.absent(),
+    required int displayOrder,
+    this.rowid = const Value.absent(),
+  }) : id = Value(id),
+       name = Value(name),
+       iconId = Value(iconId),
+       displayOrder = Value(displayOrder);
+  static Insertable<FinancialInstitutionInDB> custom({
+    Expression<String>? id,
+    Expression<String>? name,
+    Expression<String>? iconId,
+    Expression<String>? color,
+    Expression<int>? displayOrder,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (name != null) 'name': name,
+      if (iconId != null) 'iconId': iconId,
+      if (color != null) 'color': color,
+      if (displayOrder != null) 'displayOrder': displayOrder,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  FinancialInstitutionsCompanion copyWith({
+    Value<String>? id,
+    Value<String>? name,
+    Value<String>? iconId,
+    Value<String?>? color,
+    Value<int>? displayOrder,
+    Value<int>? rowid,
+  }) {
+    return FinancialInstitutionsCompanion(
+      id: id ?? this.id,
+      name: name ?? this.name,
+      iconId: iconId ?? this.iconId,
+      color: color ?? this.color,
+      displayOrder: displayOrder ?? this.displayOrder,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (name.present) {
+      map['name'] = Variable<String>(name.value);
+    }
+    if (iconId.present) {
+      map['iconId'] = Variable<String>(iconId.value);
+    }
+    if (color.present) {
+      map['color'] = Variable<String>(color.value);
+    }
+    if (displayOrder.present) {
+      map['displayOrder'] = Variable<int>(displayOrder.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('FinancialInstitutionsCompanion(')
+          ..write('id: $id, ')
+          ..write('name: $name, ')
+          ..write('iconId: $iconId, ')
+          ..write('color: $color, ')
+          ..write('displayOrder: $displayOrder, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
 class Accounts extends Table with TableInfo<Accounts, AccountInDB> {
   @override
   final GeneratedDatabase attachedDatabase;
@@ -599,6 +971,18 @@ class Accounts extends Table with TableInfo<Accounts, AccountInDB> {
     requiredDuringInsert: false,
     $customConstraints: '',
   );
+  static const VerificationMeta _institutionIdMeta = const VerificationMeta(
+    'institutionId',
+  );
+  late final GeneratedColumn<String> institutionId = GeneratedColumn<String>(
+    'institutionId',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    $customConstraints:
+        'REFERENCES financialInstitutions(id)ON UPDATE CASCADE ON DELETE SET NULL',
+  );
   @override
   List<GeneratedColumn> get $columns => [
     id,
@@ -617,6 +1001,7 @@ class Accounts extends Table with TableInfo<Accounts, AccountInDB> {
     currencyId,
     iban,
     swift,
+    institutionId,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -734,6 +1119,15 @@ class Accounts extends Table with TableInfo<Accounts, AccountInDB> {
         swift.isAcceptableOrUnknown(data['swift']!, _swiftMeta),
       );
     }
+    if (data.containsKey('institutionId')) {
+      context.handle(
+        _institutionIdMeta,
+        institutionId.isAcceptableOrUnknown(
+          data['institutionId']!,
+          _institutionIdMeta,
+        ),
+      );
+    }
     return context;
   }
 
@@ -811,6 +1205,10 @@ class Accounts extends Table with TableInfo<Accounts, AccountInDB> {
         DriftSqlType.string,
         data['${effectivePrefix}swift'],
       ),
+      institutionId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}institutionId'],
+      ),
     );
   }
 
@@ -869,6 +1267,10 @@ class AccountInDB extends DataClass implements Insertable<AccountInDB> {
   final String currencyId;
   final String? iban;
   final String? swift;
+
+  /// The financial institution that holds this account, if any. Its exchange rates
+  /// are used for transfers out of this account.
+  final String? institutionId;
   const AccountInDB({
     required this.id,
     required this.name,
@@ -886,6 +1288,7 @@ class AccountInDB extends DataClass implements Insertable<AccountInDB> {
     required this.currencyId,
     this.iban,
     this.swift,
+    this.institutionId,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -924,6 +1327,9 @@ class AccountInDB extends DataClass implements Insertable<AccountInDB> {
     if (!nullToAbsent || swift != null) {
       map['swift'] = Variable<String>(swift);
     }
+    if (!nullToAbsent || institutionId != null) {
+      map['institutionId'] = Variable<String>(institutionId);
+    }
     return map;
   }
 
@@ -955,6 +1361,9 @@ class AccountInDB extends DataClass implements Insertable<AccountInDB> {
       swift: swift == null && nullToAbsent
           ? const Value.absent()
           : Value(swift),
+      institutionId: institutionId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(institutionId),
     );
   }
 
@@ -984,6 +1393,7 @@ class AccountInDB extends DataClass implements Insertable<AccountInDB> {
       currencyId: serializer.fromJson<String>(json['currencyId']),
       iban: serializer.fromJson<String?>(json['iban']),
       swift: serializer.fromJson<String?>(json['swift']),
+      institutionId: serializer.fromJson<String?>(json['institutionId']),
     );
   }
   @override
@@ -1008,6 +1418,7 @@ class AccountInDB extends DataClass implements Insertable<AccountInDB> {
       'currencyId': serializer.toJson<String>(currencyId),
       'iban': serializer.toJson<String?>(iban),
       'swift': serializer.toJson<String?>(swift),
+      'institutionId': serializer.toJson<String?>(institutionId),
     };
   }
 
@@ -1028,6 +1439,7 @@ class AccountInDB extends DataClass implements Insertable<AccountInDB> {
     String? currencyId,
     Value<String?> iban = const Value.absent(),
     Value<String?> swift = const Value.absent(),
+    Value<String?> institutionId = const Value.absent(),
   }) => AccountInDB(
     id: id ?? this.id,
     name: name ?? this.name,
@@ -1045,6 +1457,9 @@ class AccountInDB extends DataClass implements Insertable<AccountInDB> {
     currencyId: currencyId ?? this.currencyId,
     iban: iban.present ? iban.value : this.iban,
     swift: swift.present ? swift.value : this.swift,
+    institutionId: institutionId.present
+        ? institutionId.value
+        : this.institutionId,
   );
   AccountInDB copyWithCompanion(AccountsCompanion data) {
     return AccountInDB(
@@ -1074,6 +1489,9 @@ class AccountInDB extends DataClass implements Insertable<AccountInDB> {
           : this.currencyId,
       iban: data.iban.present ? data.iban.value : this.iban,
       swift: data.swift.present ? data.swift.value : this.swift,
+      institutionId: data.institutionId.present
+          ? data.institutionId.value
+          : this.institutionId,
     );
   }
 
@@ -1095,7 +1513,8 @@ class AccountInDB extends DataClass implements Insertable<AccountInDB> {
           ..write('closingDate: $closingDate, ')
           ..write('currencyId: $currencyId, ')
           ..write('iban: $iban, ')
-          ..write('swift: $swift')
+          ..write('swift: $swift, ')
+          ..write('institutionId: $institutionId')
           ..write(')'))
         .toString();
   }
@@ -1118,6 +1537,7 @@ class AccountInDB extends DataClass implements Insertable<AccountInDB> {
     currencyId,
     iban,
     swift,
+    institutionId,
   );
   @override
   bool operator ==(Object other) =>
@@ -1138,7 +1558,8 @@ class AccountInDB extends DataClass implements Insertable<AccountInDB> {
           other.closingDate == this.closingDate &&
           other.currencyId == this.currencyId &&
           other.iban == this.iban &&
-          other.swift == this.swift);
+          other.swift == this.swift &&
+          other.institutionId == this.institutionId);
 }
 
 class AccountsCompanion extends UpdateCompanion<AccountInDB> {
@@ -1158,6 +1579,7 @@ class AccountsCompanion extends UpdateCompanion<AccountInDB> {
   final Value<String> currencyId;
   final Value<String?> iban;
   final Value<String?> swift;
+  final Value<String?> institutionId;
   final Value<int> rowid;
   const AccountsCompanion({
     this.id = const Value.absent(),
@@ -1176,6 +1598,7 @@ class AccountsCompanion extends UpdateCompanion<AccountInDB> {
     this.currencyId = const Value.absent(),
     this.iban = const Value.absent(),
     this.swift = const Value.absent(),
+    this.institutionId = const Value.absent(),
     this.rowid = const Value.absent(),
   });
   AccountsCompanion.insert({
@@ -1195,6 +1618,7 @@ class AccountsCompanion extends UpdateCompanion<AccountInDB> {
     required String currencyId,
     this.iban = const Value.absent(),
     this.swift = const Value.absent(),
+    this.institutionId = const Value.absent(),
     this.rowid = const Value.absent(),
   }) : id = Value(id),
        name = Value(name),
@@ -1221,6 +1645,7 @@ class AccountsCompanion extends UpdateCompanion<AccountInDB> {
     Expression<String>? currencyId,
     Expression<String>? iban,
     Expression<String>? swift,
+    Expression<String>? institutionId,
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
@@ -1240,6 +1665,7 @@ class AccountsCompanion extends UpdateCompanion<AccountInDB> {
       if (currencyId != null) 'currencyId': currencyId,
       if (iban != null) 'iban': iban,
       if (swift != null) 'swift': swift,
+      if (institutionId != null) 'institutionId': institutionId,
       if (rowid != null) 'rowid': rowid,
     });
   }
@@ -1261,6 +1687,7 @@ class AccountsCompanion extends UpdateCompanion<AccountInDB> {
     Value<String>? currencyId,
     Value<String?>? iban,
     Value<String?>? swift,
+    Value<String?>? institutionId,
     Value<int>? rowid,
   }) {
     return AccountsCompanion(
@@ -1280,6 +1707,7 @@ class AccountsCompanion extends UpdateCompanion<AccountInDB> {
       currencyId: currencyId ?? this.currencyId,
       iban: iban ?? this.iban,
       swift: swift ?? this.swift,
+      institutionId: institutionId ?? this.institutionId,
       rowid: rowid ?? this.rowid,
     );
   }
@@ -1337,6 +1765,9 @@ class AccountsCompanion extends UpdateCompanion<AccountInDB> {
     if (swift.present) {
       map['swift'] = Variable<String>(swift.value);
     }
+    if (institutionId.present) {
+      map['institutionId'] = Variable<String>(institutionId.value);
+    }
     if (rowid.present) {
       map['rowid'] = Variable<int>(rowid.value);
     }
@@ -1362,6 +1793,7 @@ class AccountsCompanion extends UpdateCompanion<AccountInDB> {
           ..write('currencyId: $currencyId, ')
           ..write('iban: $iban, ')
           ..write('swift: $swift, ')
+          ..write('institutionId: $institutionId, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
@@ -8297,6 +8729,507 @@ class SavedFiltersCompanion extends UpdateCompanion<SavedFilterInDB> {
   }
 }
 
+class InstitutionExchangeRates extends Table
+    with TableInfo<InstitutionExchangeRates, InstitutionExchangeRateInDB> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  InstitutionExchangeRates(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    $customConstraints: 'NOT NULL PRIMARY KEY',
+  );
+  static const VerificationMeta _institutionIdMeta = const VerificationMeta(
+    'institutionId',
+  );
+  late final GeneratedColumn<String> institutionId = GeneratedColumn<String>(
+    'institutionId',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    $customConstraints:
+        'NOT NULL REFERENCES financialInstitutions(id)ON UPDATE CASCADE ON DELETE CASCADE',
+  );
+  late final GeneratedColumnWithTypeConverter<DateTime, String> date =
+      GeneratedColumn<String>(
+        'date',
+        aliasedName,
+        false,
+        type: DriftSqlType.string,
+        requiredDuringInsert: true,
+        $customConstraints: 'NOT NULL',
+      ).withConverter<DateTime>(InstitutionExchangeRates.$converterdate);
+  static const VerificationMeta _currencyCodeMeta = const VerificationMeta(
+    'currencyCode',
+  );
+  late final GeneratedColumn<String> currencyCode = GeneratedColumn<String>(
+    'currencyCode',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    $customConstraints:
+        'NOT NULL REFERENCES currencies(code)ON UPDATE CASCADE ON DELETE CASCADE',
+  );
+  static const VerificationMeta _baseCurrencyCodeMeta = const VerificationMeta(
+    'baseCurrencyCode',
+  );
+  late final GeneratedColumn<String> baseCurrencyCode = GeneratedColumn<String>(
+    'baseCurrencyCode',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    $customConstraints:
+        'NOT NULL REFERENCES currencies(code)ON UPDATE CASCADE ON DELETE CASCADE',
+  );
+  static const VerificationMeta _buyRateMeta = const VerificationMeta(
+    'buyRate',
+  );
+  late final GeneratedColumn<double> buyRate = GeneratedColumn<double>(
+    'buyRate',
+    aliasedName,
+    true,
+    type: DriftSqlType.double,
+    requiredDuringInsert: false,
+    $customConstraints: '',
+  );
+  static const VerificationMeta _sellRateMeta = const VerificationMeta(
+    'sellRate',
+  );
+  late final GeneratedColumn<double> sellRate = GeneratedColumn<double>(
+    'sellRate',
+    aliasedName,
+    true,
+    type: DriftSqlType.double,
+    requiredDuringInsert: false,
+    $customConstraints: '',
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    institutionId,
+    date,
+    currencyCode,
+    baseCurrencyCode,
+    buyRate,
+    sellRate,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'institutionExchangeRates';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<InstitutionExchangeRateInDB> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('institutionId')) {
+      context.handle(
+        _institutionIdMeta,
+        institutionId.isAcceptableOrUnknown(
+          data['institutionId']!,
+          _institutionIdMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_institutionIdMeta);
+    }
+    if (data.containsKey('currencyCode')) {
+      context.handle(
+        _currencyCodeMeta,
+        currencyCode.isAcceptableOrUnknown(
+          data['currencyCode']!,
+          _currencyCodeMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_currencyCodeMeta);
+    }
+    if (data.containsKey('baseCurrencyCode')) {
+      context.handle(
+        _baseCurrencyCodeMeta,
+        baseCurrencyCode.isAcceptableOrUnknown(
+          data['baseCurrencyCode']!,
+          _baseCurrencyCodeMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_baseCurrencyCodeMeta);
+    }
+    if (data.containsKey('buyRate')) {
+      context.handle(
+        _buyRateMeta,
+        buyRate.isAcceptableOrUnknown(data['buyRate']!, _buyRateMeta),
+      );
+    }
+    if (data.containsKey('sellRate')) {
+      context.handle(
+        _sellRateMeta,
+        sellRate.isAcceptableOrUnknown(data['sellRate']!, _sellRateMeta),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  InstitutionExchangeRateInDB map(
+    Map<String, dynamic> data, {
+    String? tablePrefix,
+  }) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return InstitutionExchangeRateInDB(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      institutionId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}institutionId'],
+      )!,
+      date: InstitutionExchangeRates.$converterdate.fromSql(
+        attachedDatabase.typeMapping.read(
+          DriftSqlType.string,
+          data['${effectivePrefix}date'],
+        )!,
+      ),
+      currencyCode: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}currencyCode'],
+      )!,
+      baseCurrencyCode: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}baseCurrencyCode'],
+      )!,
+      buyRate: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}buyRate'],
+      ),
+      sellRate: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}sellRate'],
+      ),
+    );
+  }
+
+  @override
+  InstitutionExchangeRates createAlias(String alias) {
+    return InstitutionExchangeRates(attachedDatabase, alias);
+  }
+
+  static TypeConverter<DateTime, String> $converterdate =
+      const DateTypeConverter();
+  @override
+  List<String> get customConstraints => const [
+    'CHECK(buyRate IS NOT NULL OR sellRate IS NOT NULL)',
+    'CHECK(buyRate IS NULL OR buyRate > 0)',
+    'CHECK(sellRate IS NULL OR sellRate > 0)',
+    'CHECK(currencyCode != baseCurrencyCode)',
+  ];
+  @override
+  bool get dontWriteConstraints => true;
+}
+
+class InstitutionExchangeRateInDB extends DataClass
+    implements Insertable<InstitutionExchangeRateInDB> {
+  final String id;
+  final String institutionId;
+  final DateTime date;
+  final String currencyCode;
+  final String baseCurrencyCode;
+  final double? buyRate;
+  final double? sellRate;
+  const InstitutionExchangeRateInDB({
+    required this.id,
+    required this.institutionId,
+    required this.date,
+    required this.currencyCode,
+    required this.baseCurrencyCode,
+    this.buyRate,
+    this.sellRate,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['institutionId'] = Variable<String>(institutionId);
+    {
+      map['date'] = Variable<String>(
+        InstitutionExchangeRates.$converterdate.toSql(date),
+      );
+    }
+    map['currencyCode'] = Variable<String>(currencyCode);
+    map['baseCurrencyCode'] = Variable<String>(baseCurrencyCode);
+    if (!nullToAbsent || buyRate != null) {
+      map['buyRate'] = Variable<double>(buyRate);
+    }
+    if (!nullToAbsent || sellRate != null) {
+      map['sellRate'] = Variable<double>(sellRate);
+    }
+    return map;
+  }
+
+  InstitutionExchangeRatesCompanion toCompanion(bool nullToAbsent) {
+    return InstitutionExchangeRatesCompanion(
+      id: Value(id),
+      institutionId: Value(institutionId),
+      date: Value(date),
+      currencyCode: Value(currencyCode),
+      baseCurrencyCode: Value(baseCurrencyCode),
+      buyRate: buyRate == null && nullToAbsent
+          ? const Value.absent()
+          : Value(buyRate),
+      sellRate: sellRate == null && nullToAbsent
+          ? const Value.absent()
+          : Value(sellRate),
+    );
+  }
+
+  factory InstitutionExchangeRateInDB.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return InstitutionExchangeRateInDB(
+      id: serializer.fromJson<String>(json['id']),
+      institutionId: serializer.fromJson<String>(json['institutionId']),
+      date: serializer.fromJson<DateTime>(json['date']),
+      currencyCode: serializer.fromJson<String>(json['currencyCode']),
+      baseCurrencyCode: serializer.fromJson<String>(json['baseCurrencyCode']),
+      buyRate: serializer.fromJson<double?>(json['buyRate']),
+      sellRate: serializer.fromJson<double?>(json['sellRate']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'institutionId': serializer.toJson<String>(institutionId),
+      'date': serializer.toJson<DateTime>(date),
+      'currencyCode': serializer.toJson<String>(currencyCode),
+      'baseCurrencyCode': serializer.toJson<String>(baseCurrencyCode),
+      'buyRate': serializer.toJson<double?>(buyRate),
+      'sellRate': serializer.toJson<double?>(sellRate),
+    };
+  }
+
+  InstitutionExchangeRateInDB copyWith({
+    String? id,
+    String? institutionId,
+    DateTime? date,
+    String? currencyCode,
+    String? baseCurrencyCode,
+    Value<double?> buyRate = const Value.absent(),
+    Value<double?> sellRate = const Value.absent(),
+  }) => InstitutionExchangeRateInDB(
+    id: id ?? this.id,
+    institutionId: institutionId ?? this.institutionId,
+    date: date ?? this.date,
+    currencyCode: currencyCode ?? this.currencyCode,
+    baseCurrencyCode: baseCurrencyCode ?? this.baseCurrencyCode,
+    buyRate: buyRate.present ? buyRate.value : this.buyRate,
+    sellRate: sellRate.present ? sellRate.value : this.sellRate,
+  );
+  InstitutionExchangeRateInDB copyWithCompanion(
+    InstitutionExchangeRatesCompanion data,
+  ) {
+    return InstitutionExchangeRateInDB(
+      id: data.id.present ? data.id.value : this.id,
+      institutionId: data.institutionId.present
+          ? data.institutionId.value
+          : this.institutionId,
+      date: data.date.present ? data.date.value : this.date,
+      currencyCode: data.currencyCode.present
+          ? data.currencyCode.value
+          : this.currencyCode,
+      baseCurrencyCode: data.baseCurrencyCode.present
+          ? data.baseCurrencyCode.value
+          : this.baseCurrencyCode,
+      buyRate: data.buyRate.present ? data.buyRate.value : this.buyRate,
+      sellRate: data.sellRate.present ? data.sellRate.value : this.sellRate,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('InstitutionExchangeRateInDB(')
+          ..write('id: $id, ')
+          ..write('institutionId: $institutionId, ')
+          ..write('date: $date, ')
+          ..write('currencyCode: $currencyCode, ')
+          ..write('baseCurrencyCode: $baseCurrencyCode, ')
+          ..write('buyRate: $buyRate, ')
+          ..write('sellRate: $sellRate')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    institutionId,
+    date,
+    currencyCode,
+    baseCurrencyCode,
+    buyRate,
+    sellRate,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is InstitutionExchangeRateInDB &&
+          other.id == this.id &&
+          other.institutionId == this.institutionId &&
+          other.date == this.date &&
+          other.currencyCode == this.currencyCode &&
+          other.baseCurrencyCode == this.baseCurrencyCode &&
+          other.buyRate == this.buyRate &&
+          other.sellRate == this.sellRate);
+}
+
+class InstitutionExchangeRatesCompanion
+    extends UpdateCompanion<InstitutionExchangeRateInDB> {
+  final Value<String> id;
+  final Value<String> institutionId;
+  final Value<DateTime> date;
+  final Value<String> currencyCode;
+  final Value<String> baseCurrencyCode;
+  final Value<double?> buyRate;
+  final Value<double?> sellRate;
+  final Value<int> rowid;
+  const InstitutionExchangeRatesCompanion({
+    this.id = const Value.absent(),
+    this.institutionId = const Value.absent(),
+    this.date = const Value.absent(),
+    this.currencyCode = const Value.absent(),
+    this.baseCurrencyCode = const Value.absent(),
+    this.buyRate = const Value.absent(),
+    this.sellRate = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  InstitutionExchangeRatesCompanion.insert({
+    required String id,
+    required String institutionId,
+    required DateTime date,
+    required String currencyCode,
+    required String baseCurrencyCode,
+    this.buyRate = const Value.absent(),
+    this.sellRate = const Value.absent(),
+    this.rowid = const Value.absent(),
+  }) : id = Value(id),
+       institutionId = Value(institutionId),
+       date = Value(date),
+       currencyCode = Value(currencyCode),
+       baseCurrencyCode = Value(baseCurrencyCode);
+  static Insertable<InstitutionExchangeRateInDB> custom({
+    Expression<String>? id,
+    Expression<String>? institutionId,
+    Expression<String>? date,
+    Expression<String>? currencyCode,
+    Expression<String>? baseCurrencyCode,
+    Expression<double>? buyRate,
+    Expression<double>? sellRate,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (institutionId != null) 'institutionId': institutionId,
+      if (date != null) 'date': date,
+      if (currencyCode != null) 'currencyCode': currencyCode,
+      if (baseCurrencyCode != null) 'baseCurrencyCode': baseCurrencyCode,
+      if (buyRate != null) 'buyRate': buyRate,
+      if (sellRate != null) 'sellRate': sellRate,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  InstitutionExchangeRatesCompanion copyWith({
+    Value<String>? id,
+    Value<String>? institutionId,
+    Value<DateTime>? date,
+    Value<String>? currencyCode,
+    Value<String>? baseCurrencyCode,
+    Value<double?>? buyRate,
+    Value<double?>? sellRate,
+    Value<int>? rowid,
+  }) {
+    return InstitutionExchangeRatesCompanion(
+      id: id ?? this.id,
+      institutionId: institutionId ?? this.institutionId,
+      date: date ?? this.date,
+      currencyCode: currencyCode ?? this.currencyCode,
+      baseCurrencyCode: baseCurrencyCode ?? this.baseCurrencyCode,
+      buyRate: buyRate ?? this.buyRate,
+      sellRate: sellRate ?? this.sellRate,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (institutionId.present) {
+      map['institutionId'] = Variable<String>(institutionId.value);
+    }
+    if (date.present) {
+      map['date'] = Variable<String>(
+        InstitutionExchangeRates.$converterdate.toSql(date.value),
+      );
+    }
+    if (currencyCode.present) {
+      map['currencyCode'] = Variable<String>(currencyCode.value);
+    }
+    if (baseCurrencyCode.present) {
+      map['baseCurrencyCode'] = Variable<String>(baseCurrencyCode.value);
+    }
+    if (buyRate.present) {
+      map['buyRate'] = Variable<double>(buyRate.value);
+    }
+    if (sellRate.present) {
+      map['sellRate'] = Variable<double>(sellRate.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('InstitutionExchangeRatesCompanion(')
+          ..write('id: $id, ')
+          ..write('institutionId: $institutionId, ')
+          ..write('date: $date, ')
+          ..write('currencyCode: $currencyCode, ')
+          ..write('baseCurrencyCode: $baseCurrencyCode, ')
+          ..write('buyRate: $buyRate, ')
+          ..write('sellRate: $sellRate, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
 class SecurityPrices extends Table
     with TableInfo<SecurityPrices, SecurityPriceInDB> {
   @override
@@ -10489,8 +11422,8 @@ class AccountSnapshotInDB extends DataClass
 
   /// Cash the account held at the snapshot date, in the account currency. The
   /// snapshot is the account's authoritative state on its date, so this value
-  /// (and not the transaction ledger) sets the cash side of the balance from
-  /// that date on. Transactions dated after it accumulate on top of it.
+  /// sets the cash side of the balance from that date on. Transactions dated
+  /// after it accumulate on top of it.
   final double cash;
   const AccountSnapshotInDB({
     required this.id,
@@ -11533,6 +12466,8 @@ abstract class _$AppDB extends GeneratedDatabase {
   _$AppDB(QueryExecutor e) : super(e);
   $AppDBManager get managers => $AppDBManager(this);
   late final Currencies currencies = Currencies(this);
+  late final FinancialInstitutions financialInstitutions =
+      FinancialInstitutions(this);
   late final Accounts accounts = Accounts(this);
   late final Debts debts = Debts(this);
   late final Assets assets = Assets(this);
@@ -11551,6 +12486,13 @@ abstract class _$AppDB extends GeneratedDatabase {
   late final Index idxExchangeRatesCurrencyCodeDate = Index(
     'idx_exchangeRates_currencyCode_date',
     'CREATE UNIQUE INDEX idx_exchangeRates_currencyCode_date ON exchangeRates (currencyCode, date DESC)',
+  );
+  late final InstitutionExchangeRates institutionExchangeRates =
+      InstitutionExchangeRates(this);
+  late final Index
+  idxInstitutionExchangeRatesInstitutionCurrencyBaseDate = Index(
+    'idx_institutionExchangeRates_institution_currency_base_date',
+    'CREATE UNIQUE INDEX idx_institutionExchangeRates_institution_currency_base_date ON institutionExchangeRates (institutionId, currencyCode, baseCurrencyCode, date DESC)',
   );
   late final Index idxAssetValuationsAssetIdDate = Index(
     'idx_assetValuations_assetId_date',
@@ -11856,7 +12798,7 @@ abstract class _$AppDB extends GeneratedDatabase {
     );
     $arrayStartIndex += generatedlimit.amountOfVariables;
     return customSelect(
-      'SELECT t.*,"a"."id" AS "nested_0.id", "a"."name" AS "nested_0.name", "a"."groupName" AS "nested_0.groupName", "a"."iniValue" AS "nested_0.iniValue", "a"."date" AS "nested_0.date", "a"."description" AS "nested_0.description", "a"."type" AS "nested_0.type", "a"."isSaving" AS "nested_0.isSaving", "a"."trackingMode" AS "nested_0.trackingMode", "a"."iconId" AS "nested_0.iconId", "a"."displayOrder" AS "nested_0.displayOrder", "a"."color" AS "nested_0.color", "a"."closingDate" AS "nested_0.closingDate", "a"."currencyId" AS "nested_0.currencyId", "a"."iban" AS "nested_0.iban", "a"."swift" AS "nested_0.swift","accountCurrency"."code" AS "nested_1.code", "accountCurrency"."symbol" AS "nested_1.symbol", "accountCurrency"."name" AS "nested_1.name", "accountCurrency"."decimalPlaces" AS "nested_1.decimalPlaces", "accountCurrency"."isDefault" AS "nested_1.isDefault", "accountCurrency"."type" AS "nested_1.type","receivingAccountCurrency"."code" AS "nested_2.code", "receivingAccountCurrency"."symbol" AS "nested_2.symbol", "receivingAccountCurrency"."name" AS "nested_2.name", "receivingAccountCurrency"."decimalPlaces" AS "nested_2.decimalPlaces", "receivingAccountCurrency"."isDefault" AS "nested_2.isDefault", "receivingAccountCurrency"."type" AS "nested_2.type","ra"."id" AS "nested_3.id", "ra"."name" AS "nested_3.name", "ra"."groupName" AS "nested_3.groupName", "ra"."iniValue" AS "nested_3.iniValue", "ra"."date" AS "nested_3.date", "ra"."description" AS "nested_3.description", "ra"."type" AS "nested_3.type", "ra"."isSaving" AS "nested_3.isSaving", "ra"."trackingMode" AS "nested_3.trackingMode", "ra"."iconId" AS "nested_3.iconId", "ra"."displayOrder" AS "nested_3.displayOrder", "ra"."color" AS "nested_3.color", "ra"."closingDate" AS "nested_3.closingDate", "ra"."currencyId" AS "nested_3.currencyId", "ra"."iban" AS "nested_3.iban", "ra"."swift" AS "nested_3.swift","c"."id" AS "nested_4.id", "c"."name" AS "nested_4.name", "c"."iconId" AS "nested_4.iconId", "c"."color" AS "nested_4.color", "c"."displayOrder" AS "nested_4.displayOrder", "c"."type" AS "nested_4.type", "c"."parentCategoryID" AS "nested_4.parentCategoryID","pc"."id" AS "nested_5.id", "pc"."name" AS "nested_5.name", "pc"."iconId" AS "nested_5.iconId", "pc"."color" AS "nested_5.color", "pc"."displayOrder" AS "nested_5.displayOrder", "pc"."type" AS "nested_5.type", "pc"."parentCategoryID" AS "nested_5.parentCategoryID", t.value * COALESCE(excRate.exchangeRate, 1) AS currentValueInPreferredCurrency, t.valueInDestiny * COALESCE(excRateOfDestiny.exchangeRate, 1) AS currentValueInDestinyInPreferredCurrency, t.id AS "\$n_0" FROM transactions AS t INNER JOIN accounts AS a ON t.accountID = a.id INNER JOIN currencies AS accountCurrency ON a.currencyId = accountCurrency.code LEFT JOIN accounts AS ra ON t.receivingAccountID = ra.id LEFT JOIN currencies AS receivingAccountCurrency ON ra.currencyId = receivingAccountCurrency.code LEFT JOIN categories AS c ON t.categoryID = c.id LEFT JOIN categories AS pc ON c.parentCategoryID = pc.id LEFT JOIN (SELECT currencyCode, exchangeRate FROM exchangeRates AS er WHERE date = (SELECT MAX(date) FROM exchangeRates WHERE currencyCode = er.currencyCode AND DATE <= DATE(\'now\')) ORDER BY currencyCode) AS excRate ON a.currencyId = excRate.currencyCode LEFT JOIN (SELECT currencyCode, exchangeRate FROM exchangeRates AS er WHERE date = (SELECT MAX(date) FROM exchangeRates WHERE currencyCode = er.currencyCode AND DATE <= DATE(\'now\')) ORDER BY currencyCode) AS excRateOfDestiny ON ra.currencyId = excRateOfDestiny.currencyCode WHERE ${generatedpredicate.sql} ${generatedorderBy.sql} ${generatedlimit.sql}',
+      'SELECT t.*,"a"."id" AS "nested_0.id", "a"."name" AS "nested_0.name", "a"."groupName" AS "nested_0.groupName", "a"."iniValue" AS "nested_0.iniValue", "a"."date" AS "nested_0.date", "a"."description" AS "nested_0.description", "a"."type" AS "nested_0.type", "a"."isSaving" AS "nested_0.isSaving", "a"."trackingMode" AS "nested_0.trackingMode", "a"."iconId" AS "nested_0.iconId", "a"."displayOrder" AS "nested_0.displayOrder", "a"."color" AS "nested_0.color", "a"."closingDate" AS "nested_0.closingDate", "a"."currencyId" AS "nested_0.currencyId", "a"."iban" AS "nested_0.iban", "a"."swift" AS "nested_0.swift", "a"."institutionId" AS "nested_0.institutionId","accountCurrency"."code" AS "nested_1.code", "accountCurrency"."symbol" AS "nested_1.symbol", "accountCurrency"."name" AS "nested_1.name", "accountCurrency"."decimalPlaces" AS "nested_1.decimalPlaces", "accountCurrency"."isDefault" AS "nested_1.isDefault", "accountCurrency"."type" AS "nested_1.type","receivingAccountCurrency"."code" AS "nested_2.code", "receivingAccountCurrency"."symbol" AS "nested_2.symbol", "receivingAccountCurrency"."name" AS "nested_2.name", "receivingAccountCurrency"."decimalPlaces" AS "nested_2.decimalPlaces", "receivingAccountCurrency"."isDefault" AS "nested_2.isDefault", "receivingAccountCurrency"."type" AS "nested_2.type","ra"."id" AS "nested_3.id", "ra"."name" AS "nested_3.name", "ra"."groupName" AS "nested_3.groupName", "ra"."iniValue" AS "nested_3.iniValue", "ra"."date" AS "nested_3.date", "ra"."description" AS "nested_3.description", "ra"."type" AS "nested_3.type", "ra"."isSaving" AS "nested_3.isSaving", "ra"."trackingMode" AS "nested_3.trackingMode", "ra"."iconId" AS "nested_3.iconId", "ra"."displayOrder" AS "nested_3.displayOrder", "ra"."color" AS "nested_3.color", "ra"."closingDate" AS "nested_3.closingDate", "ra"."currencyId" AS "nested_3.currencyId", "ra"."iban" AS "nested_3.iban", "ra"."swift" AS "nested_3.swift", "ra"."institutionId" AS "nested_3.institutionId","c"."id" AS "nested_4.id", "c"."name" AS "nested_4.name", "c"."iconId" AS "nested_4.iconId", "c"."color" AS "nested_4.color", "c"."displayOrder" AS "nested_4.displayOrder", "c"."type" AS "nested_4.type", "c"."parentCategoryID" AS "nested_4.parentCategoryID","pc"."id" AS "nested_5.id", "pc"."name" AS "nested_5.name", "pc"."iconId" AS "nested_5.iconId", "pc"."color" AS "nested_5.color", "pc"."displayOrder" AS "nested_5.displayOrder", "pc"."type" AS "nested_5.type", "pc"."parentCategoryID" AS "nested_5.parentCategoryID", t.value * COALESCE(excRate.exchangeRate, 1) AS currentValueInPreferredCurrency, t.valueInDestiny * COALESCE(excRateOfDestiny.exchangeRate, 1) AS currentValueInDestinyInPreferredCurrency, t.id AS "\$n_0" FROM transactions AS t INNER JOIN accounts AS a ON t.accountID = a.id INNER JOIN currencies AS accountCurrency ON a.currencyId = accountCurrency.code LEFT JOIN accounts AS ra ON t.receivingAccountID = ra.id LEFT JOIN currencies AS receivingAccountCurrency ON ra.currencyId = receivingAccountCurrency.code LEFT JOIN categories AS c ON t.categoryID = c.id LEFT JOIN categories AS pc ON c.parentCategoryID = pc.id LEFT JOIN (SELECT currencyCode, exchangeRate FROM exchangeRates AS er WHERE date = (SELECT MAX(date) FROM exchangeRates WHERE currencyCode = er.currencyCode AND DATE <= DATE(\'now\')) ORDER BY currencyCode) AS excRate ON a.currencyId = excRate.currencyCode LEFT JOIN (SELECT currencyCode, exchangeRate FROM exchangeRates AS er WHERE date = (SELECT MAX(date) FROM exchangeRates WHERE currencyCode = er.currencyCode AND DATE <= DATE(\'now\')) ORDER BY currencyCode) AS excRateOfDestiny ON ra.currencyId = excRateOfDestiny.currencyCode WHERE ${generatedpredicate.sql} ${generatedorderBy.sql} ${generatedlimit.sql}',
       variables: [
         ...generatedpredicate.introducedVariables,
         ...generatedorderBy.introducedVariables,
@@ -12296,6 +13238,7 @@ abstract class _$AppDB extends GeneratedDatabase {
   @override
   List<DatabaseSchemaEntity> get allSchemaEntities => [
     currencies,
+    financialInstitutions,
     accounts,
     debts,
     assets,
@@ -12311,6 +13254,8 @@ abstract class _$AppDB extends GeneratedDatabase {
     goals,
     savedFilters,
     idxExchangeRatesCurrencyCodeDate,
+    institutionExchangeRates,
+    idxInstitutionExchangeRatesInstitutionCurrencyBaseDate,
     idxAssetValuationsAssetIdDate,
     securityPrices,
     idxSecurityPricesSecurityIDDate,
@@ -12338,6 +13283,20 @@ abstract class _$AppDB extends GeneratedDatabase {
     WritePropagation(
       on: TableUpdateQuery.onTableName(
         'currencies',
+        limitUpdateKind: UpdateKind.update,
+      ),
+      result: [TableUpdate('accounts', kind: UpdateKind.update)],
+    ),
+    WritePropagation(
+      on: TableUpdateQuery.onTableName(
+        'financialInstitutions',
+        limitUpdateKind: UpdateKind.delete,
+      ),
+      result: [TableUpdate('accounts', kind: UpdateKind.update)],
+    ),
+    WritePropagation(
+      on: TableUpdateQuery.onTableName(
+        'financialInstitutions',
         limitUpdateKind: UpdateKind.update,
       ),
       result: [TableUpdate('accounts', kind: UpdateKind.update)],
@@ -12579,6 +13538,60 @@ abstract class _$AppDB extends GeneratedDatabase {
         limitUpdateKind: UpdateKind.update,
       ),
       result: [TableUpdate('savedFilters', kind: UpdateKind.update)],
+    ),
+    WritePropagation(
+      on: TableUpdateQuery.onTableName(
+        'financialInstitutions',
+        limitUpdateKind: UpdateKind.delete,
+      ),
+      result: [
+        TableUpdate('institutionExchangeRates', kind: UpdateKind.delete),
+      ],
+    ),
+    WritePropagation(
+      on: TableUpdateQuery.onTableName(
+        'financialInstitutions',
+        limitUpdateKind: UpdateKind.update,
+      ),
+      result: [
+        TableUpdate('institutionExchangeRates', kind: UpdateKind.update),
+      ],
+    ),
+    WritePropagation(
+      on: TableUpdateQuery.onTableName(
+        'currencies',
+        limitUpdateKind: UpdateKind.delete,
+      ),
+      result: [
+        TableUpdate('institutionExchangeRates', kind: UpdateKind.delete),
+      ],
+    ),
+    WritePropagation(
+      on: TableUpdateQuery.onTableName(
+        'currencies',
+        limitUpdateKind: UpdateKind.update,
+      ),
+      result: [
+        TableUpdate('institutionExchangeRates', kind: UpdateKind.update),
+      ],
+    ),
+    WritePropagation(
+      on: TableUpdateQuery.onTableName(
+        'currencies',
+        limitUpdateKind: UpdateKind.delete,
+      ),
+      result: [
+        TableUpdate('institutionExchangeRates', kind: UpdateKind.delete),
+      ],
+    ),
+    WritePropagation(
+      on: TableUpdateQuery.onTableName(
+        'currencies',
+        limitUpdateKind: UpdateKind.update,
+      ),
+      result: [
+        TableUpdate('institutionExchangeRates', kind: UpdateKind.update),
+      ],
     ),
     WritePropagation(
       on: TableUpdateQuery.onTableName(
@@ -13426,6 +14439,431 @@ typedef $CurrenciesProcessedTableManager =
         bool exchangeRatesRefs,
       })
     >;
+typedef $FinancialInstitutionsCreateCompanionBuilder =
+    FinancialInstitutionsCompanion Function({
+      required String id,
+      required String name,
+      required String iconId,
+      Value<String?> color,
+      required int displayOrder,
+      Value<int> rowid,
+    });
+typedef $FinancialInstitutionsUpdateCompanionBuilder =
+    FinancialInstitutionsCompanion Function({
+      Value<String> id,
+      Value<String> name,
+      Value<String> iconId,
+      Value<String?> color,
+      Value<int> displayOrder,
+      Value<int> rowid,
+    });
+
+final class $FinancialInstitutionsReferences
+    extends
+        BaseReferences<
+          _$AppDB,
+          FinancialInstitutions,
+          FinancialInstitutionInDB
+        > {
+  $FinancialInstitutionsReferences(
+    super.$_db,
+    super.$_table,
+    super.$_typedResult,
+  );
+
+  static MultiTypedResultKey<Accounts, List<AccountInDB>> _accountsRefsTable(
+    _$AppDB db,
+  ) => MultiTypedResultKey.fromTable(
+    db.accounts,
+    aliasName: 'financialInstitutions__id__accounts__institutionId',
+  );
+
+  $AccountsProcessedTableManager get accountsRefs {
+    final manager = $AccountsTableManager(
+      $_db,
+      $_db.accounts,
+    ).filter((f) => f.institutionId.id.sqlEquals($_itemColumn<String>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(_accountsRefsTable($_db));
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
+
+  static MultiTypedResultKey<
+    InstitutionExchangeRates,
+    List<InstitutionExchangeRateInDB>
+  >
+  _institutionExchangeRatesRefsTable(
+    _$AppDB db,
+  ) => MultiTypedResultKey.fromTable(
+    db.institutionExchangeRates,
+    aliasName:
+        'financialInstitutions__id__institutionExchangeRates__institutionId',
+  );
+
+  $InstitutionExchangeRatesProcessedTableManager
+  get institutionExchangeRatesRefs {
+    final manager = $InstitutionExchangeRatesTableManager(
+      $_db,
+      $_db.institutionExchangeRates,
+    ).filter((f) => f.institutionId.id.sqlEquals($_itemColumn<String>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(
+      _institutionExchangeRatesRefsTable($_db),
+    );
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
+}
+
+class $FinancialInstitutionsFilterComposer
+    extends Composer<_$AppDB, FinancialInstitutions> {
+  $FinancialInstitutionsFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get name => $composableBuilder(
+    column: $table.name,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get iconId => $composableBuilder(
+    column: $table.iconId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get color => $composableBuilder(
+    column: $table.color,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get displayOrder => $composableBuilder(
+    column: $table.displayOrder,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  Expression<bool> accountsRefs(
+    Expression<bool> Function($AccountsFilterComposer f) f,
+  ) {
+    final $AccountsFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.accounts,
+      getReferencedColumn: (t) => t.institutionId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $AccountsFilterComposer(
+            $db: $db,
+            $table: $db.accounts,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
+  Expression<bool> institutionExchangeRatesRefs(
+    Expression<bool> Function($InstitutionExchangeRatesFilterComposer f) f,
+  ) {
+    final $InstitutionExchangeRatesFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.institutionExchangeRates,
+      getReferencedColumn: (t) => t.institutionId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $InstitutionExchangeRatesFilterComposer(
+            $db: $db,
+            $table: $db.institutionExchangeRates,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+}
+
+class $FinancialInstitutionsOrderingComposer
+    extends Composer<_$AppDB, FinancialInstitutions> {
+  $FinancialInstitutionsOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get name => $composableBuilder(
+    column: $table.name,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get iconId => $composableBuilder(
+    column: $table.iconId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get color => $composableBuilder(
+    column: $table.color,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get displayOrder => $composableBuilder(
+    column: $table.displayOrder,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $FinancialInstitutionsAnnotationComposer
+    extends Composer<_$AppDB, FinancialInstitutions> {
+  $FinancialInstitutionsAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get name =>
+      $composableBuilder(column: $table.name, builder: (column) => column);
+
+  GeneratedColumn<String> get iconId =>
+      $composableBuilder(column: $table.iconId, builder: (column) => column);
+
+  GeneratedColumn<String> get color =>
+      $composableBuilder(column: $table.color, builder: (column) => column);
+
+  GeneratedColumn<int> get displayOrder => $composableBuilder(
+    column: $table.displayOrder,
+    builder: (column) => column,
+  );
+
+  Expression<T> accountsRefs<T extends Object>(
+    Expression<T> Function($AccountsAnnotationComposer a) f,
+  ) {
+    final $AccountsAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.accounts,
+      getReferencedColumn: (t) => t.institutionId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $AccountsAnnotationComposer(
+            $db: $db,
+            $table: $db.accounts,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
+  Expression<T> institutionExchangeRatesRefs<T extends Object>(
+    Expression<T> Function($InstitutionExchangeRatesAnnotationComposer a) f,
+  ) {
+    final $InstitutionExchangeRatesAnnotationComposer composer =
+        $composerBuilder(
+          composer: this,
+          getCurrentColumn: (t) => t.id,
+          referencedTable: $db.institutionExchangeRates,
+          getReferencedColumn: (t) => t.institutionId,
+          builder:
+              (
+                joinBuilder, {
+                $addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer,
+              }) => $InstitutionExchangeRatesAnnotationComposer(
+                $db: $db,
+                $table: $db.institutionExchangeRates,
+                $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+                joinBuilder: joinBuilder,
+                $removeJoinBuilderFromRootComposer:
+                    $removeJoinBuilderFromRootComposer,
+              ),
+        );
+    return f(composer);
+  }
+}
+
+class $FinancialInstitutionsTableManager
+    extends
+        RootTableManager<
+          _$AppDB,
+          FinancialInstitutions,
+          FinancialInstitutionInDB,
+          $FinancialInstitutionsFilterComposer,
+          $FinancialInstitutionsOrderingComposer,
+          $FinancialInstitutionsAnnotationComposer,
+          $FinancialInstitutionsCreateCompanionBuilder,
+          $FinancialInstitutionsUpdateCompanionBuilder,
+          (FinancialInstitutionInDB, $FinancialInstitutionsReferences),
+          FinancialInstitutionInDB,
+          PrefetchHooks Function({
+            bool accountsRefs,
+            bool institutionExchangeRatesRefs,
+          })
+        > {
+  $FinancialInstitutionsTableManager(_$AppDB db, FinancialInstitutions table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $FinancialInstitutionsFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $FinancialInstitutionsOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $FinancialInstitutionsAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<String> name = const Value.absent(),
+                Value<String> iconId = const Value.absent(),
+                Value<String?> color = const Value.absent(),
+                Value<int> displayOrder = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => FinancialInstitutionsCompanion(
+                id: id,
+                name: name,
+                iconId: iconId,
+                color: color,
+                displayOrder: displayOrder,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String id,
+                required String name,
+                required String iconId,
+                Value<String?> color = const Value.absent(),
+                required int displayOrder,
+                Value<int> rowid = const Value.absent(),
+              }) => FinancialInstitutionsCompanion.insert(
+                id: id,
+                name: name,
+                iconId: iconId,
+                color: color,
+                displayOrder: displayOrder,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable(table),
+                  $FinancialInstitutionsReferences(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback:
+              ({accountsRefs = false, institutionExchangeRatesRefs = false}) {
+                return PrefetchHooks(
+                  db: db,
+                  explicitlyWatchedTables: [
+                    if (accountsRefs) db.accounts,
+                    if (institutionExchangeRatesRefs)
+                      db.institutionExchangeRates,
+                  ],
+                  addJoins: null,
+                  getPrefetchedDataCallback: (items) async {
+                    return [
+                      if (accountsRefs)
+                        await $_getPrefetchedData<
+                          FinancialInstitutionInDB,
+                          FinancialInstitutions,
+                          AccountInDB
+                        >(
+                          currentTable: table,
+                          referencedTable: $FinancialInstitutionsReferences
+                              ._accountsRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $FinancialInstitutionsReferences(
+                                db,
+                                table,
+                                p0,
+                              ).accountsRefs,
+                          referencedItemsForCurrentItem:
+                              (item, referencedItems) => referencedItems.where(
+                                (e) => e.institutionId == item.id,
+                              ),
+                          typedResults: items,
+                        ),
+                      if (institutionExchangeRatesRefs)
+                        await $_getPrefetchedData<
+                          FinancialInstitutionInDB,
+                          FinancialInstitutions,
+                          InstitutionExchangeRateInDB
+                        >(
+                          currentTable: table,
+                          referencedTable: $FinancialInstitutionsReferences
+                              ._institutionExchangeRatesRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $FinancialInstitutionsReferences(
+                                db,
+                                table,
+                                p0,
+                              ).institutionExchangeRatesRefs,
+                          referencedItemsForCurrentItem:
+                              (item, referencedItems) => referencedItems.where(
+                                (e) => e.institutionId == item.id,
+                              ),
+                          typedResults: items,
+                        ),
+                    ];
+                  },
+                );
+              },
+        ),
+      );
+}
+
+typedef $FinancialInstitutionsProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDB,
+      FinancialInstitutions,
+      FinancialInstitutionInDB,
+      $FinancialInstitutionsFilterComposer,
+      $FinancialInstitutionsOrderingComposer,
+      $FinancialInstitutionsAnnotationComposer,
+      $FinancialInstitutionsCreateCompanionBuilder,
+      $FinancialInstitutionsUpdateCompanionBuilder,
+      (FinancialInstitutionInDB, $FinancialInstitutionsReferences),
+      FinancialInstitutionInDB,
+      PrefetchHooks Function({
+        bool accountsRefs,
+        bool institutionExchangeRatesRefs,
+      })
+    >;
 typedef $AccountsCreateCompanionBuilder =
     AccountsCompanion Function({
       required String id,
@@ -13444,6 +14882,7 @@ typedef $AccountsCreateCompanionBuilder =
       required String currencyId,
       Value<String?> iban,
       Value<String?> swift,
+      Value<String?> institutionId,
       Value<int> rowid,
     });
 typedef $AccountsUpdateCompanionBuilder =
@@ -13464,6 +14903,7 @@ typedef $AccountsUpdateCompanionBuilder =
       Value<String> currencyId,
       Value<String?> iban,
       Value<String?> swift,
+      Value<String?> institutionId,
       Value<int> rowid,
     });
 
@@ -13482,6 +14922,24 @@ final class $AccountsReferences
       $_db.currencies,
     ).filter((f) => f.code.sqlEquals($_column));
     final item = $_typedResult.readTableOrNull(_currencyIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+
+  static FinancialInstitutions _institutionIdTable(_$AppDB db) => db
+      .financialInstitutions
+      .createAlias('accounts__institutionId__financialInstitutions__id');
+
+  $FinancialInstitutionsProcessedTableManager? get institutionId {
+    final $_column = $_itemColumn<String>('institutionId');
+    if ($_column == null) return null;
+    final manager = $FinancialInstitutionsTableManager(
+      $_db,
+      $_db.financialInstitutions,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_institutionIdTable($_db));
     if (item == null) return manager;
     return ProcessedTableManager(
       manager.$state.copyWith(prefetchedData: [item]),
@@ -13631,6 +15089,29 @@ class $AccountsFilterComposer extends Composer<_$AppDB, Accounts> {
           }) => $CurrenciesFilterComposer(
             $db: $db,
             $table: $db.currencies,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $FinancialInstitutionsFilterComposer get institutionId {
+    final $FinancialInstitutionsFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.institutionId,
+      referencedTable: $db.financialInstitutions,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $FinancialInstitutionsFilterComposer(
+            $db: $db,
+            $table: $db.financialInstitutions,
             $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
             joinBuilder: joinBuilder,
             $removeJoinBuilderFromRootComposer:
@@ -13796,6 +15277,29 @@ class $AccountsOrderingComposer extends Composer<_$AppDB, Accounts> {
     );
     return composer;
   }
+
+  $FinancialInstitutionsOrderingComposer get institutionId {
+    final $FinancialInstitutionsOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.institutionId,
+      referencedTable: $db.financialInstitutions,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $FinancialInstitutionsOrderingComposer(
+            $db: $db,
+            $table: $db.financialInstitutions,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
 }
 
 class $AccountsAnnotationComposer extends Composer<_$AppDB, Accounts> {
@@ -13883,6 +15387,29 @@ class $AccountsAnnotationComposer extends Composer<_$AppDB, Accounts> {
     return composer;
   }
 
+  $FinancialInstitutionsAnnotationComposer get institutionId {
+    final $FinancialInstitutionsAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.institutionId,
+      referencedTable: $db.financialInstitutions,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $FinancialInstitutionsAnnotationComposer(
+            $db: $db,
+            $table: $db.financialInstitutions,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
   Expression<T> holdingsRefs<T extends Object>(
     Expression<T> Function($HoldingsAnnotationComposer a) f,
   ) {
@@ -13949,6 +15476,7 @@ class $AccountsTableManager
           AccountInDB,
           PrefetchHooks Function({
             bool currencyId,
+            bool institutionId,
             bool holdingsRefs,
             bool accountSnapshotsRefs,
           })
@@ -13982,6 +15510,7 @@ class $AccountsTableManager
                 Value<String> currencyId = const Value.absent(),
                 Value<String?> iban = const Value.absent(),
                 Value<String?> swift = const Value.absent(),
+                Value<String?> institutionId = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => AccountsCompanion(
                 id: id,
@@ -14000,6 +15529,7 @@ class $AccountsTableManager
                 currencyId: currencyId,
                 iban: iban,
                 swift: swift,
+                institutionId: institutionId,
                 rowid: rowid,
               ),
           createCompanionCallback:
@@ -14020,6 +15550,7 @@ class $AccountsTableManager
                 required String currencyId,
                 Value<String?> iban = const Value.absent(),
                 Value<String?> swift = const Value.absent(),
+                Value<String?> institutionId = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => AccountsCompanion.insert(
                 id: id,
@@ -14038,6 +15569,7 @@ class $AccountsTableManager
                 currencyId: currencyId,
                 iban: iban,
                 swift: swift,
+                institutionId: institutionId,
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0
@@ -14048,6 +15580,7 @@ class $AccountsTableManager
           prefetchHooksCallback:
               ({
                 currencyId = false,
+                institutionId = false,
                 holdingsRefs = false,
                 accountSnapshotsRefs = false,
               }) {
@@ -14083,6 +15616,19 @@ class $AccountsTableManager
                                     referencedColumn: $AccountsReferences
                                         ._currencyIdTable(db)
                                         .code,
+                                  )
+                                  as T;
+                        }
+                        if (institutionId) {
+                          state =
+                              state.withJoin(
+                                    currentTable: table,
+                                    currentColumn: table.institutionId,
+                                    referencedTable: $AccountsReferences
+                                        ._institutionIdTable(db),
+                                    referencedColumn: $AccountsReferences
+                                        ._institutionIdTable(db)
+                                        .id,
                                   )
                                   as T;
                         }
@@ -14150,6 +15696,7 @@ typedef $AccountsProcessedTableManager =
       AccountInDB,
       PrefetchHooks Function({
         bool currencyId,
+        bool institutionId,
         bool holdingsRefs,
         bool accountSnapshotsRefs,
       })
@@ -20735,6 +22282,572 @@ typedef $SavedFiltersProcessedTableManager =
       SavedFilterInDB,
       PrefetchHooks Function({bool filterID})
     >;
+typedef $InstitutionExchangeRatesCreateCompanionBuilder =
+    InstitutionExchangeRatesCompanion Function({
+      required String id,
+      required String institutionId,
+      required DateTime date,
+      required String currencyCode,
+      required String baseCurrencyCode,
+      Value<double?> buyRate,
+      Value<double?> sellRate,
+      Value<int> rowid,
+    });
+typedef $InstitutionExchangeRatesUpdateCompanionBuilder =
+    InstitutionExchangeRatesCompanion Function({
+      Value<String> id,
+      Value<String> institutionId,
+      Value<DateTime> date,
+      Value<String> currencyCode,
+      Value<String> baseCurrencyCode,
+      Value<double?> buyRate,
+      Value<double?> sellRate,
+      Value<int> rowid,
+    });
+
+final class $InstitutionExchangeRatesReferences
+    extends
+        BaseReferences<
+          _$AppDB,
+          InstitutionExchangeRates,
+          InstitutionExchangeRateInDB
+        > {
+  $InstitutionExchangeRatesReferences(
+    super.$_db,
+    super.$_table,
+    super.$_typedResult,
+  );
+
+  static FinancialInstitutions _institutionIdTable(_$AppDB db) =>
+      db.financialInstitutions.createAlias(
+        'institutionExchangeRates__institutionId__financialInstitutions__id',
+      );
+
+  $FinancialInstitutionsProcessedTableManager get institutionId {
+    final $_column = $_itemColumn<String>('institutionId')!;
+
+    final manager = $FinancialInstitutionsTableManager(
+      $_db,
+      $_db.financialInstitutions,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_institutionIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+
+  static Currencies _currencyCodeTable(_$AppDB db) => db.currencies.createAlias(
+    'institutionExchangeRates__currencyCode__currencies__code',
+  );
+
+  $CurrenciesProcessedTableManager get currencyCode {
+    final $_column = $_itemColumn<String>('currencyCode')!;
+
+    final manager = $CurrenciesTableManager(
+      $_db,
+      $_db.currencies,
+    ).filter((f) => f.code.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_currencyCodeTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+
+  static Currencies _baseCurrencyCodeTable(_$AppDB db) =>
+      db.currencies.createAlias(
+        'institutionExchangeRates__baseCurrencyCode__currencies__code',
+      );
+
+  $CurrenciesProcessedTableManager get baseCurrencyCode {
+    final $_column = $_itemColumn<String>('baseCurrencyCode')!;
+
+    final manager = $CurrenciesTableManager(
+      $_db,
+      $_db.currencies,
+    ).filter((f) => f.code.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_baseCurrencyCodeTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+}
+
+class $InstitutionExchangeRatesFilterComposer
+    extends Composer<_$AppDB, InstitutionExchangeRates> {
+  $InstitutionExchangeRatesFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnWithTypeConverterFilters<DateTime, DateTime, String> get date =>
+      $composableBuilder(
+        column: $table.date,
+        builder: (column) => ColumnWithTypeConverterFilters(column),
+      );
+
+  ColumnFilters<double> get buyRate => $composableBuilder(
+    column: $table.buyRate,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<double> get sellRate => $composableBuilder(
+    column: $table.sellRate,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  $FinancialInstitutionsFilterComposer get institutionId {
+    final $FinancialInstitutionsFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.institutionId,
+      referencedTable: $db.financialInstitutions,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $FinancialInstitutionsFilterComposer(
+            $db: $db,
+            $table: $db.financialInstitutions,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $CurrenciesFilterComposer get currencyCode {
+    final $CurrenciesFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.currencyCode,
+      referencedTable: $db.currencies,
+      getReferencedColumn: (t) => t.code,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $CurrenciesFilterComposer(
+            $db: $db,
+            $table: $db.currencies,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $CurrenciesFilterComposer get baseCurrencyCode {
+    final $CurrenciesFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.baseCurrencyCode,
+      referencedTable: $db.currencies,
+      getReferencedColumn: (t) => t.code,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $CurrenciesFilterComposer(
+            $db: $db,
+            $table: $db.currencies,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $InstitutionExchangeRatesOrderingComposer
+    extends Composer<_$AppDB, InstitutionExchangeRates> {
+  $InstitutionExchangeRatesOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get date => $composableBuilder(
+    column: $table.date,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<double> get buyRate => $composableBuilder(
+    column: $table.buyRate,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<double> get sellRate => $composableBuilder(
+    column: $table.sellRate,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  $FinancialInstitutionsOrderingComposer get institutionId {
+    final $FinancialInstitutionsOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.institutionId,
+      referencedTable: $db.financialInstitutions,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $FinancialInstitutionsOrderingComposer(
+            $db: $db,
+            $table: $db.financialInstitutions,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $CurrenciesOrderingComposer get currencyCode {
+    final $CurrenciesOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.currencyCode,
+      referencedTable: $db.currencies,
+      getReferencedColumn: (t) => t.code,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $CurrenciesOrderingComposer(
+            $db: $db,
+            $table: $db.currencies,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $CurrenciesOrderingComposer get baseCurrencyCode {
+    final $CurrenciesOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.baseCurrencyCode,
+      referencedTable: $db.currencies,
+      getReferencedColumn: (t) => t.code,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $CurrenciesOrderingComposer(
+            $db: $db,
+            $table: $db.currencies,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $InstitutionExchangeRatesAnnotationComposer
+    extends Composer<_$AppDB, InstitutionExchangeRates> {
+  $InstitutionExchangeRatesAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumnWithTypeConverter<DateTime, String> get date =>
+      $composableBuilder(column: $table.date, builder: (column) => column);
+
+  GeneratedColumn<double> get buyRate =>
+      $composableBuilder(column: $table.buyRate, builder: (column) => column);
+
+  GeneratedColumn<double> get sellRate =>
+      $composableBuilder(column: $table.sellRate, builder: (column) => column);
+
+  $FinancialInstitutionsAnnotationComposer get institutionId {
+    final $FinancialInstitutionsAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.institutionId,
+      referencedTable: $db.financialInstitutions,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $FinancialInstitutionsAnnotationComposer(
+            $db: $db,
+            $table: $db.financialInstitutions,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $CurrenciesAnnotationComposer get currencyCode {
+    final $CurrenciesAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.currencyCode,
+      referencedTable: $db.currencies,
+      getReferencedColumn: (t) => t.code,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $CurrenciesAnnotationComposer(
+            $db: $db,
+            $table: $db.currencies,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $CurrenciesAnnotationComposer get baseCurrencyCode {
+    final $CurrenciesAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.baseCurrencyCode,
+      referencedTable: $db.currencies,
+      getReferencedColumn: (t) => t.code,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $CurrenciesAnnotationComposer(
+            $db: $db,
+            $table: $db.currencies,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $InstitutionExchangeRatesTableManager
+    extends
+        RootTableManager<
+          _$AppDB,
+          InstitutionExchangeRates,
+          InstitutionExchangeRateInDB,
+          $InstitutionExchangeRatesFilterComposer,
+          $InstitutionExchangeRatesOrderingComposer,
+          $InstitutionExchangeRatesAnnotationComposer,
+          $InstitutionExchangeRatesCreateCompanionBuilder,
+          $InstitutionExchangeRatesUpdateCompanionBuilder,
+          (InstitutionExchangeRateInDB, $InstitutionExchangeRatesReferences),
+          InstitutionExchangeRateInDB,
+          PrefetchHooks Function({
+            bool institutionId,
+            bool currencyCode,
+            bool baseCurrencyCode,
+          })
+        > {
+  $InstitutionExchangeRatesTableManager(
+    _$AppDB db,
+    InstitutionExchangeRates table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $InstitutionExchangeRatesFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $InstitutionExchangeRatesOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $InstitutionExchangeRatesAnnotationComposer(
+                $db: db,
+                $table: table,
+              ),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<String> institutionId = const Value.absent(),
+                Value<DateTime> date = const Value.absent(),
+                Value<String> currencyCode = const Value.absent(),
+                Value<String> baseCurrencyCode = const Value.absent(),
+                Value<double?> buyRate = const Value.absent(),
+                Value<double?> sellRate = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => InstitutionExchangeRatesCompanion(
+                id: id,
+                institutionId: institutionId,
+                date: date,
+                currencyCode: currencyCode,
+                baseCurrencyCode: baseCurrencyCode,
+                buyRate: buyRate,
+                sellRate: sellRate,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String id,
+                required String institutionId,
+                required DateTime date,
+                required String currencyCode,
+                required String baseCurrencyCode,
+                Value<double?> buyRate = const Value.absent(),
+                Value<double?> sellRate = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => InstitutionExchangeRatesCompanion.insert(
+                id: id,
+                institutionId: institutionId,
+                date: date,
+                currencyCode: currencyCode,
+                baseCurrencyCode: baseCurrencyCode,
+                buyRate: buyRate,
+                sellRate: sellRate,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable(table),
+                  $InstitutionExchangeRatesReferences(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback:
+              ({
+                institutionId = false,
+                currencyCode = false,
+                baseCurrencyCode = false,
+              }) {
+                return PrefetchHooks(
+                  db: db,
+                  explicitlyWatchedTables: [],
+                  addJoins:
+                      <
+                        T extends TableManagerState<
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic
+                        >
+                      >(state) {
+                        if (institutionId) {
+                          state =
+                              state.withJoin(
+                                    currentTable: table,
+                                    currentColumn: table.institutionId,
+                                    referencedTable:
+                                        $InstitutionExchangeRatesReferences
+                                            ._institutionIdTable(db),
+                                    referencedColumn:
+                                        $InstitutionExchangeRatesReferences
+                                            ._institutionIdTable(db)
+                                            .id,
+                                  )
+                                  as T;
+                        }
+                        if (currencyCode) {
+                          state =
+                              state.withJoin(
+                                    currentTable: table,
+                                    currentColumn: table.currencyCode,
+                                    referencedTable:
+                                        $InstitutionExchangeRatesReferences
+                                            ._currencyCodeTable(db),
+                                    referencedColumn:
+                                        $InstitutionExchangeRatesReferences
+                                            ._currencyCodeTable(db)
+                                            .code,
+                                  )
+                                  as T;
+                        }
+                        if (baseCurrencyCode) {
+                          state =
+                              state.withJoin(
+                                    currentTable: table,
+                                    currentColumn: table.baseCurrencyCode,
+                                    referencedTable:
+                                        $InstitutionExchangeRatesReferences
+                                            ._baseCurrencyCodeTable(db),
+                                    referencedColumn:
+                                        $InstitutionExchangeRatesReferences
+                                            ._baseCurrencyCodeTable(db)
+                                            .code,
+                                  )
+                                  as T;
+                        }
+
+                        return state;
+                      },
+                  getPrefetchedDataCallback: (items) async {
+                    return [];
+                  },
+                );
+              },
+        ),
+      );
+}
+
+typedef $InstitutionExchangeRatesProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDB,
+      InstitutionExchangeRates,
+      InstitutionExchangeRateInDB,
+      $InstitutionExchangeRatesFilterComposer,
+      $InstitutionExchangeRatesOrderingComposer,
+      $InstitutionExchangeRatesAnnotationComposer,
+      $InstitutionExchangeRatesCreateCompanionBuilder,
+      $InstitutionExchangeRatesUpdateCompanionBuilder,
+      (InstitutionExchangeRateInDB, $InstitutionExchangeRatesReferences),
+      InstitutionExchangeRateInDB,
+      PrefetchHooks Function({
+        bool institutionId,
+        bool currencyCode,
+        bool baseCurrencyCode,
+      })
+    >;
 typedef $SecurityPricesCreateCompanionBuilder =
     SecurityPricesCompanion Function({
       required String id,
@@ -23974,6 +26087,8 @@ class $AppDBManager {
   $AppDBManager(this._db);
   $CurrenciesTableManager get currencies =>
       $CurrenciesTableManager(_db, _db.currencies);
+  $FinancialInstitutionsTableManager get financialInstitutions =>
+      $FinancialInstitutionsTableManager(_db, _db.financialInstitutions);
   $AccountsTableManager get accounts =>
       $AccountsTableManager(_db, _db.accounts);
   $DebtsTableManager get debts => $DebtsTableManager(_db, _db.debts);
@@ -23997,6 +26112,8 @@ class $AppDBManager {
   $GoalsTableManager get goals => $GoalsTableManager(_db, _db.goals);
   $SavedFiltersTableManager get savedFilters =>
       $SavedFiltersTableManager(_db, _db.savedFilters);
+  $InstitutionExchangeRatesTableManager get institutionExchangeRates =>
+      $InstitutionExchangeRatesTableManager(_db, _db.institutionExchangeRates);
   $SecurityPricesTableManager get securityPrices =>
       $SecurityPricesTableManager(_db, _db.securityPrices);
   $TaxonomiesTableManager get taxonomies =>

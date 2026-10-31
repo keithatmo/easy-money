@@ -55,6 +55,51 @@ CREATE TABLE IF NOT EXISTS exchangeRates (
 CREATE UNIQUE INDEX idx_exchangeRates_currencyCode_date
 ON exchangeRates(currencyCode, date DESC);
 
+-- A bank, exchange office, savings bank or any other provider that holds the
+-- user's accounts and applies its own exchange rates. It does not need to own
+-- any account (e.g. an exchange office only used for its rates).
+CREATE TABLE IF NOT EXISTS financialInstitutions (
+    id TEXT NOT NULL PRIMARY KEY,
+
+    -- Name of the institution (unique among user institutions)
+    name TEXT UNIQUE NOT NULL,
+
+    iconId TEXT NOT NULL,
+
+    -- If null, an automatic color will be applied
+    color TEXT,
+
+    -- The display order when listing institutions
+    displayOrder INTEGER NOT NULL
+) AS FinancialInstitutionInDB;
+
+-- Rates applied by a financial institution, used for transfers between the
+-- user's own accounts. They live apart from `exchangeRates` on purpose: that
+-- table is the central bank rate used for balances and reporting, and mixing
+-- institution rows into it would change those totals.
+--
+-- Both rates are the price of 1 unit of `currencyCode` expressed in
+-- `baseCurrencyCode`. `buyRate` is what the institution pays when the user
+-- sells the currency to it, `sellRate` what the user pays to buy it from the
+-- institution. A side the user never entered stays null.
+CREATE TABLE IF NOT EXISTS institutionExchangeRates (
+    id TEXT NOT NULL PRIMARY KEY,
+    institutionId TEXT NOT NULL REFERENCES financialInstitutions(id) ON DELETE CASCADE ON UPDATE CASCADE,
+    date TEXT NOT NULL MAPPED BY `const DateTypeConverter()`,
+    currencyCode TEXT NOT NULL REFERENCES currencies(code) ON DELETE CASCADE ON UPDATE CASCADE,
+    baseCurrencyCode TEXT NOT NULL REFERENCES currencies(code) ON DELETE CASCADE ON UPDATE CASCADE,
+    buyRate REAL,
+    sellRate REAL,
+
+    CHECK (buyRate IS NOT NULL OR sellRate IS NOT NULL),
+    CHECK (buyRate IS NULL OR buyRate > 0),
+    CHECK (sellRate IS NULL OR sellRate > 0),
+    CHECK (currencyCode != baseCurrencyCode)
+) AS InstitutionExchangeRateInDB;
+
+CREATE UNIQUE INDEX idx_institutionExchangeRates_institution_currency_base_date
+ON institutionExchangeRates(institutionId, currencyCode, baseCurrencyCode, date DESC);
+
 CREATE TABLE IF NOT EXISTS accounts (
     id TEXT NOT NULL PRIMARY KEY,
     
@@ -99,7 +144,11 @@ CREATE TABLE IF NOT EXISTS accounts (
     currencyId TEXT NOT NULL REFERENCES currencies(code) ON DELETE CASCADE ON UPDATE CASCADE,
     
     iban TEXT,
-    swift TEXT
+    swift TEXT,
+
+    -- The financial institution that holds this account, if any. Its exchange rates
+    -- are used for transfers out of this account.
+    institutionId TEXT REFERENCES financialInstitutions(id) ON DELETE SET NULL ON UPDATE CASCADE
 ) AS AccountInDB;
 
 CREATE TABLE IF NOT EXISTS categories (
