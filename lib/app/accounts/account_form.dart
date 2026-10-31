@@ -6,12 +6,15 @@ import 'package:monekin/app/accounts/tracking_mode_selector.dart';
 import 'package:monekin/app/accounts/widgets/account_group.dart';
 import 'package:monekin/app/accounts/widgets/balance_currency_form_field.dart';
 import 'package:monekin/app/categories/form/icon_and_color_selector.dart';
+import 'package:monekin/app/institutions/institution_icon.dart';
+import 'package:monekin/app/institutions/institution_selector.dart';
 import 'package:monekin/app/layout/page_framework.dart';
 import 'package:monekin/core/database/app_db.dart';
 import 'package:monekin/core/database/services/account/account_service.dart';
 import 'package:monekin/core/database/services/account/holding_service.dart';
 import 'package:monekin/core/database/services/currency/currency_service.dart';
 import 'package:monekin/core/database/services/exchange-rate/exchange_rate_service.dart';
+import 'package:monekin/core/database/services/institution/financial_institution_service.dart';
 import 'package:monekin/core/database/services/transaction/transaction_service.dart';
 import 'package:monekin/core/extensions/color.extensions.dart';
 import 'package:monekin/core/extensions/lists.extensions.dart';
@@ -80,6 +83,7 @@ class _AccountFormPageState extends State<AccountFormPage> {
   Color _color = ColorHex.get(defaultColorPickerOptions.randomItem());
   Currency? _currency;
   Currency? _userPrCurrency;
+  String? _institutionId;
 
   late final Account? _accountToEdit;
 
@@ -138,6 +142,7 @@ class _AccountFormPageState extends State<AccountFormPage> {
       iban: _ibanController.text.isEmpty ? null : _ibanController.text,
       description: _textController.text.isEmpty ? null : _textController.text,
       swift: _swiftController.text.isEmpty ? null : _swiftController.text,
+      institutionId: _institutionId,
     );
 
     // Check for accounts with same names before continue:
@@ -253,6 +258,7 @@ class _AccountFormPageState extends State<AccountFormPage> {
     _ibanController.text = _accountToEdit.iban ?? '';
     _swiftController.text = _accountToEdit.swift ?? '';
     _textController.text = _accountToEdit.description ?? '';
+    _institutionId = _accountToEdit.institutionId;
 
     _openingDate = _accountToEdit.date;
     _closeDate = _accountToEdit.closingDate;
@@ -293,6 +299,48 @@ class _AccountFormPageState extends State<AccountFormPage> {
     _swiftController.dispose();
 
     super.dispose();
+  }
+
+  /// The tile to pick the financial institution that holds the account.
+  Widget _buildInstitutionField() {
+    final t = Translations.of(context);
+
+    // Own context so the selector popover anchors to the tile (see
+    // [_buildAccountTypeField]).
+    return Builder(
+      builder: (context) => StreamBuilder(
+        stream: _institutionId == null
+            ? Stream.value(null)
+            : FinancialInstitutionService.instance.getInstitutionById(
+                _institutionId!,
+              ),
+        builder: (context, snapshot) {
+          final institution = snapshot.data;
+
+          return ListTileField(
+            leading: institution == null
+                ? Icon(
+                    Icons.account_balance_rounded,
+                    color: Theme.of(context).colorScheme.primary,
+                  )
+                : InstitutionIcon(institution: institution),
+            title: t.institutions.account_field,
+            subtitle: institution?.name ?? t.institutions.none,
+            trailing: const Icon(Icons.chevron_right),
+            onTap: () async {
+              final selected = await showInstitutionSelector(
+                context,
+                selectedId: _institutionId,
+              );
+
+              if (selected != null) {
+                setState(() => _institutionId = selected.id);
+              }
+            },
+          );
+        },
+      ),
+    );
   }
 
   /// The account type tile. A [locked] one is greyed out and, instead of
@@ -478,6 +526,9 @@ class _AccountFormPageState extends State<AccountFormPage> {
                       },
                     ),
                   );
+
+                  // Financial institution
+                  add(_buildInstitutionField());
 
                   // Icon & color selector
                   add(

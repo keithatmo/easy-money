@@ -596,6 +596,15 @@
     "transfers": "Transfers",
     "transfer-to": "Transfer to {{ account }}",
     "create": "New Transfer",
+    "RATE-DETAILS": {
+      "title": "Exchange rate of this transfer",
+      "applied": "Rate applied",
+      "central-bank": "Central bank rate on this date",
+      "difference": "Compared to the central bank rate",
+      "received-more": "You received more",
+      "received-less": "You received less",
+      "same": "Same as the central bank rate"
+    },
     "need-two-accounts.warning.header": "Ops!",
     "need-two-accounts.warning.message": "At least two accounts are needed to perform this action. If you need to adjust or edit the current balance of this account, click the edit button",
     "FORM": {
@@ -824,6 +833,48 @@
     "delete.success": "Category deleted successfully",
     "delete-warning-header": "Delete tag?",
     "delete-warning-message": "This action will not delete transactions that have this tag."
+  },
+  "INSTITUTIONS": {
+    "title": "Financial institutions",
+    "descr": "Banks and exchange offices, and the exchange rates they apply to your transfers",
+    "add": "Add financial institution",
+    "edit": "Edit financial institution",
+    "select": "Select a financial institution",
+    "none": "None",
+    "account-field": "Financial institution",
+    "empty-list": "You haven't added any financial institutions yet. Add the banks or exchange offices you use to record the rates they apply when you move money between your accounts.",
+    "already-exists": "A financial institution with this name already exists",
+    "create-success": "Financial institution created successfully",
+    "edit-success": "Financial institution edited successfully",
+    "delete-success": "Financial institution deleted successfully",
+    "delete-warning-header": "Delete financial institution?",
+    "delete-warning-message": "Its exchange rates will be deleted. Your accounts and transactions are kept, but the accounts will no longer belong to this institution.",
+    "FORM": {
+      "name": "Name",
+      "name-hint": "E.g.: My bank",
+      "select-icon": "Select an icon for the financial institution"
+    },
+    "TRANSFER": {
+      "central-bank-rate": "Central bank rate",
+      "rate-of-institution": "Rate of the financial institution. Tap to enter the rate you were given",
+      "rate-of-central-bank": "Central bank rate. Tap to enter the rate you were given"
+    },
+    "RATES": {
+      "add": "Add rate",
+      "buy": "Buy rate",
+      "sell": "Sell rate",
+      "empty-list": "No exchange rates yet. They are added automatically when you transfer money between accounts in different currencies, or you can add them here.",
+      "delete-warning-header": "Delete exchange rate?",
+      "delete-warning-message": "Only this rate is deleted. Transfers you already made are not changed.",
+      "delete-success": "Exchange rate deleted successfully",
+      "FORM": {
+        "add": "Add exchange rate",
+        "edit": "Edit exchange rate",
+        "one-side-required": "Enter a buy rate, a sell rate or both",
+        "positive-error": "The rate must be greater than zero",
+        "priced-in": "Price of 1 {{currency}} in {{base}}. The buy rate is what the institution pays you, the sell rate what you pay it."
+      }
+    }
   },
   "CATEGORIES": {
     "unknown": "Unknown category",
