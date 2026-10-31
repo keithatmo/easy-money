@@ -5,7 +5,7 @@ on:
     types: [opened, edited, synchronize, reopened]
     branches:
       - develop
-      - main
+      - master
 
 permissions: {}
 
