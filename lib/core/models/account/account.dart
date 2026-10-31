@@ -100,6 +100,7 @@ class Account extends AccountInDB {
     super.iban,
     super.swift,
     super.color,
+    super.institutionId,
   }) : super(currencyId: currency.code);
 
   /// Currency of all the transactions of this account. When you change this currency all transactions in this account
@@ -163,5 +164,6 @@ class Account extends AccountInDB {
     isSaving: account.isSaving,
     trackingMode: account.trackingMode,
     color: account.color,
+    institutionId: account.institutionId,
   );
 }
