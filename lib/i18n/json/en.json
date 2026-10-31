@@ -872,7 +872,18 @@
         "edit": "Edit exchange rate",
         "one-side-required": "Enter a buy rate, a sell rate or both",
         "positive-error": "The rate must be greater than zero",
-        "priced-in": "Price of 1 {{currency}} in {{base}}. The buy rate is what the institution pays you, the sell rate what you pay it."
+        "priced-in": "Price of 1 {{currency}} in {{base}}. The buy rate is what the institution pays you, the sell rate what you pay it.",
+        "source": "Source",
+        "source-market": "Market rate (central bank)",
+        "market-rate-on": "Market rate on {{date}}: {{rate}}",
+        "no-market-rate": "No market rate for this day to compare with",
+        "margin": "{{percent}} vs market",
+        "saved": "Rate saved for {{name}}. Rates of a financial institution are saved right away"
+      },
+      "CARD": {
+        "title": "Financial institutions",
+        "empty": "No financial institution has entered a rate for this currency yet",
+        "other-base": "Quoted in {{base}}"
       }
     }
   },

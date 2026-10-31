@@ -87,6 +87,16 @@ class InstitutionExchangeRateService {
         .watch();
   }
 
+  /// The rates every institution entered for [currencyCode], newest first.
+  Stream<List<InstitutionExchangeRateInDB>> getRatesOfCurrency(
+    String currencyCode,
+  ) {
+    return (db.select(db.institutionExchangeRates)
+          ..where((r) => r.currencyCode.equals(currencyCode))
+          ..orderBy([(r) => OrderingTerm.desc(r.date)]))
+        .watch();
+  }
+
   /// The most recent [side] rate of [currencyCode] that [institutionId]
   /// entered on or before [date] (today when omitted), or null when it never
   /// entered one.

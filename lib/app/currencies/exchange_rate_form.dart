@@ -1,10 +1,18 @@
 import 'package:flutter/material.dart';
+import 'package:intl/intl.dart';
+import 'package:monekin/app/institutions/rate_margin_text.dart';
+import 'package:monekin/core/database/app_db.dart';
 import 'package:monekin/core/database/services/currency/currency_service.dart';
 import 'package:monekin/core/database/services/exchange-rate/exchange_rate_service.dart';
+import 'package:monekin/core/database/services/institution/financial_institution_service.dart';
+import 'package:monekin/core/database/services/institution/institution_exchange_rate_service.dart';
 import 'package:monekin/core/extensions/color.extensions.dart';
 import 'package:monekin/core/models/currency/currency.dart';
 import 'package:monekin/core/models/exchange-rate/exchange_rate.dart';
+import 'package:monekin/core/models/institution/institution_rate_math.dart';
 import 'package:monekin/core/presentation/animations/animated_expanded.dart';
+import 'package:monekin/core/presentation/helpers/snackbar.dart';
+import 'package:monekin/core/presentation/widgets/number_ui_formatters/ui_number_formatter.dart';
 import 'package:monekin/core/presentation/widgets/bottomSheetFooter.dart';
 import 'package:monekin/core/presentation/widgets/currency_selector_modal.dart';
 import 'package:monekin/core/presentation/widgets/form_fields/date_field.dart';
@@ -32,6 +40,7 @@ class ExchangeRateFormDialog extends StatefulWidget {
     super.key,
     this.currency,
     this.exchangeRateToEdit,
+    this.initialInstitutionId,
   }) : assert(
          currency == null || exchangeRateToEdit == null,
          'You cannot provide both a currency and an exchange rate to edit',
@@ -39,6 +48,10 @@ class ExchangeRateFormDialog extends StatefulWidget {
 
   final Currency? currency;
   final ExchangeRate? exchangeRateToEdit;
+
+  /// Starts the form on the rates of this financial institution instead of
+  /// the market rate.
+  final String? initialInstitutionId;
 
   @override
   State<ExchangeRateFormDialog> createState() => _ExchangeRateFormDialogState();
@@ -55,7 +68,23 @@ class _ExchangeRateFormDialogState extends State<ExchangeRateFormDialog> {
 
   Currency? userPreferredCurrency;
 
+  /// The financial institutions the rate can be entered for. Their rates are
+  /// saved right away, unlike the market rates, which wait for the caller.
+  List<FinancialInstitutionInDB> _institutions = [];
+
+  /// The institution whose rates are entered, or null for the market rate.
+  String? _institutionId;
+
+  final TextEditingController _buyController = TextEditingController();
+  final TextEditingController _sellController = TextEditingController();
+
   bool get isEditMode => widget.exchangeRateToEdit != null;
+
+  bool get _isInstitutionSource => _institutionId != null;
+
+  /// The source can only be chosen for a new rate, and only when there is an
+  /// institution to choose.
+  bool get _canChooseSource => !isEditMode && _institutions.isNotEmpty;
 
   @override
   void initState() {
@@ -78,12 +107,105 @@ class _ExchangeRateFormDialogState extends State<ExchangeRateFormDialog> {
         userPreferredCurrency = value;
       });
     });
+
+    if (!isEditMode) {
+      FinancialInstitutionService.instance.getInstitutions().first.then((
+        institutions,
+      ) {
+        if (!mounted) return;
+
+        setState(() {
+          _institutions = institutions;
+
+          if (institutions.any((i) => i.id == widget.initialInstitutionId)) {
+            _institutionId = widget.initialInstitutionId;
+          }
+        });
+      });
+    }
+  }
+
+  @override
+  void dispose() {
+    rateController.dispose();
+    _buyController.dispose();
+    _sellController.dispose();
+    super.dispose();
+  }
+
+  String? _institutionRateValidator(String? value) {
+    final error = fieldValidator(value, validator: ValidatorType.double);
+    if (error != null) return error;
+
+    final parsed = double.tryParse(value ?? '');
+
+    if (parsed != null && parsed <= 0) {
+      return Translations.of(context).institutions.rates.form.positive_error;
+    }
+
+    return null;
+  }
+
+  /// How the typed [controller] rate compares with [marketRate], e.g. "+1.3%
+  /// vs market", or null while there is nothing to compare.
+  String? _marginText(TextEditingController controller, double? marketRate) {
+    final rate = double.tryParse(controller.text);
+    if (rate == null) return null;
+
+    final margin = rateMargin(rate, marketRate);
+    if (margin == null) return null;
+
+    return Translations.of(
+      context,
+    ).institutions.rates.form.margin(percent: formatRateMargin(margin));
+  }
+
+  Future<void> _submitInstitutionRate() async {
+    final t = Translations.of(context);
+
+    final buy = double.tryParse(_buyController.text);
+    final sell = double.tryParse(_sellController.text);
+
+    if (buy == null && sell == null) {
+      MonekinSnackbar.error(
+        SnackbarParams(t.institutions.rates.form.one_side_required),
+      );
+      return;
+    }
+
+    final institution = _institutions.firstWhere((i) => i.id == _institutionId);
+
+    try {
+      await InstitutionExchangeRateService.instance.upsertRate(
+        institutionId: institution.id,
+        currencyCode: _currency!.code,
+        baseCurrencyCode: userPreferredCurrency!.code,
+        date: date,
+        buyRate: buy,
+        sellRate: sell,
+      );
+    } catch (error) {
+      MonekinSnackbar.error(SnackbarParams.fromError(error));
+      return;
+    }
+
+    if (!mounted) return;
+
+    RouteUtils.popRoute();
+    MonekinSnackbar.success(
+      SnackbarParams(t.institutions.rates.form.saved(name: institution.name)),
+    );
   }
 
   void onSubmitted() {
     if (!_formKey.currentState!.validate()) return;
 
     _formKey.currentState!.save();
+
+    if (_isInstitutionSource) {
+      _submitInstitutionRate();
+      return;
+    }
 
     final newRate = ExchangeRate(
       id: widget.exchangeRateToEdit?.id ?? generateUUID(),
@@ -93,6 +215,93 @@ class _ExchangeRateFormDialogState extends State<ExchangeRateFormDialog> {
     );
 
     RouteUtils.popRoute(newRate);
+  }
+
+  Widget _institutionRateField(
+    TextEditingController controller,
+    String label,
+    double? marketRate,
+  ) {
+    return TextFormField(
+      controller: controller,
+      validator: _institutionRateValidator,
+      onChanged: (_) => setState(() {}),
+      autovalidateMode: AutovalidateMode.onUserInteraction,
+      keyboardType: TextInputType.number,
+      inputFormatters: decimalDigitFormatter(6),
+      decoration: InputDecoration(
+        labelText: label,
+        helperText: _marginText(controller, marketRate),
+      ),
+    );
+  }
+
+  /// Buy and sell rate of the chosen institution, with the market rate of the
+  /// day below them so the rates can be compared while typing.
+  Widget _buildInstitutionFields() {
+    final t = Translations.of(context);
+    final currency = _currency;
+    final base = userPreferredCurrency;
+
+    return StreamBuilder<ExchangeRate?>(
+      stream: currency == null
+          ? Stream.value(null)
+          : ExchangeRateService.instance.getLastExchangeRateOf(
+              currencyCode: currency.code,
+              date: date,
+            ),
+      builder: (context, snapshot) {
+        final market = snapshot.data;
+
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          spacing: 12,
+          children: [
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              spacing: 8,
+              children: [
+                Expanded(
+                  child: _institutionRateField(
+                    _buyController,
+                    t.institutions.rates.buy,
+                    market?.exchangeRate,
+                  ),
+                ),
+                Expanded(
+                  child: _institutionRateField(
+                    _sellController,
+                    t.institutions.rates.sell,
+                    market?.exchangeRate,
+                  ),
+                ),
+              ],
+            ),
+            if (currency != null && base != null) ...[
+              Text(
+                market == null
+                    ? t.institutions.rates.form.no_market_rate
+                    : t.institutions.rates.form.market_rate_on(
+                        date: DateFormat.yMMMd().format(market.date),
+                        rate: UINumberFormatter.decimal(
+                          amountToConvert: market.exchangeRate,
+                          decimalDigits: 4,
+                        ).getFormattedAmount(),
+                      ),
+                style: Theme.of(context).textTheme.bodySmall,
+              ),
+              Text(
+                t.institutions.rates.form.priced_in(
+                  currency: currency.code,
+                  base: base.code,
+                ),
+                style: Theme.of(context).textTheme.bodySmall,
+              ),
+            ],
+          ],
+        );
+      },
+    );
   }
 
   @override
@@ -175,6 +384,27 @@ class _ExchangeRateFormDialogState extends State<ExchangeRateFormDialog> {
               ),
             ),
             const SizedBox(height: 22),
+            if (_canChooseSource) ...[
+              DropdownButtonFormField<String?>(
+                initialValue: _institutionId,
+                decoration: InputDecoration(
+                  labelText: t.institutions.rates.form.source,
+                ),
+                items: [
+                  DropdownMenuItem<String?>(
+                    value: null,
+                    child: Text(t.institutions.rates.form.source_market),
+                  ),
+                  for (final institution in _institutions)
+                    DropdownMenuItem<String?>(
+                      value: institution.id,
+                      child: Text(institution.name),
+                    ),
+                ],
+                onChanged: (value) => setState(() => _institutionId = value),
+              ),
+              const SizedBox(height: 22),
+            ],
             Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -196,37 +426,44 @@ class _ExchangeRateFormDialogState extends State<ExchangeRateFormDialog> {
                     },
                   ),
                 ),
-                const SizedBox(width: 8),
-                Expanded(
-                  child: TextFormField(
-                    controller: rateController,
-                    validator: (value) => fieldValidator(
-                      value,
-                      validator: ValidatorType.double,
-                      isRequired: true,
-                    ),
-                    onChanged: (value) {
-                      setState(() {});
-                    },
-                    autovalidateMode: AutovalidateMode.onUserInteraction,
-                    keyboardType: TextInputType.number,
-                    inputFormatters: decimalDigitFormatter(6),
-                    decoration: InputDecoration(
-                      labelText: '${t.currencies.exchange_rate} *',
-                      hintText: 'Ex.: 2.14',
-                      helperText:
-                          (userPreferredCurrency != null &&
-                              _currency != null &&
-                              double.tryParse(rateController.text) != null)
-                          ? '1 ${_currency?.code} = ${double.parse(rateController.text)} ${userPreferredCurrency?.code ?? ''}'
-                          : null,
+                if (!_isInstitutionSource) ...[
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: TextFormField(
+                      controller: rateController,
+                      validator: (value) => fieldValidator(
+                        value,
+                        validator: ValidatorType.double,
+                        isRequired: true,
+                      ),
+                      onChanged: (value) {
+                        setState(() {});
+                      },
+                      autovalidateMode: AutovalidateMode.onUserInteraction,
+                      keyboardType: TextInputType.number,
+                      inputFormatters: decimalDigitFormatter(6),
+                      decoration: InputDecoration(
+                        labelText: '${t.currencies.exchange_rate} *',
+                        hintText: 'Ex.: 2.14',
+                        helperText:
+                            (userPreferredCurrency != null &&
+                                _currency != null &&
+                                double.tryParse(rateController.text) != null)
+                            ? '1 ${_currency?.code} = ${double.parse(rateController.text)} ${userPreferredCurrency?.code ?? ''}'
+                            : null,
+                      ),
                     ),
                   ),
-                ),
+                ],
               ],
             ),
 
-            if (_currency != null)
+            if (_isInstitutionSource) ...[
+              const SizedBox(height: 16),
+              _buildInstitutionFields(),
+            ],
+
+            if (_currency != null && !_isInstitutionSource)
               StreamBuilder(
                 stream: ExchangeRateService.instance
                     .getExchangeRateItem(_currency!.code, date)

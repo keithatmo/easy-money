@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:monekin/app/currencies/exchange_rate_form.dart';
 import 'package:monekin/app/currencies/widgets/currency_edit_fields.dart';
+import 'package:monekin/app/currencies/widgets/institution_rates_card.dart';
 import 'package:monekin/app/layout/page_framework.dart';
 import 'package:monekin/app/securities/widgets/security_avatar.dart';
 import 'package:monekin/core/database/app_db.dart';
@@ -854,7 +855,10 @@ class _ExchangeRateDetailsPageState extends State<ExchangeRateDetailsPage> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  if (_selectedTab == _DetailTab.rates) _buildRatesCard(),
+                  if (_selectedTab == _DetailTab.rates) ...[
+                    _buildRatesCard(),
+                    _buildInstitutionRatesCard(),
+                  ],
                   if (_selectedTab == _DetailTab.usedIn)
                     _buildUsedInCard(entries),
                   // Kept mounted so unsaved edits survive tab switches.
@@ -883,6 +887,7 @@ class _ExchangeRateDetailsPageState extends State<ExchangeRateDetailsPage> {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 _buildRatesCard(),
+                _buildInstitutionRatesCard(),
                 const SizedBox(height: 12),
                 StreamBuilder<List<_UsedInEntry>>(
                   stream: _usedInStream,
@@ -920,6 +925,16 @@ class _ExchangeRateDetailsPageState extends State<ExchangeRateDetailsPage> {
   // ---------------------------------------------------------------------------
   // Rates card (historical list)
   // ---------------------------------------------------------------------------
+
+  /// The rates of the financial institutions, compared with the market rates
+  /// above (including the ones not saved yet).
+  Widget _buildInstitutionRatesCard() {
+    return InstitutionRatesCard(
+      currency: _currency,
+      marketRates: _currentRates ?? const [],
+      baseCurrencyCode: _preferredCurrency?.code,
+    );
+  }
 
   Widget _buildRatesCard() {
     final t = Translations.of(context);
