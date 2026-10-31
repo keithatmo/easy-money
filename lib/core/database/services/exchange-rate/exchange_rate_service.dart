@@ -120,6 +120,32 @@ class ExchangeRateService {
         .map((excRate) => excRate * amount);
   }
 
+  /// Central bank rate (units of [toCurrency] per 1 unit of [fromCurrency]) at
+  /// [date], or null when a currency that needs a rate has none.
+  ///
+  /// Unlike [calculateExchangeRate], a missing rate is not assumed to be 1, so
+  /// the result can be trusted for comparisons. The preferred currency is the
+  /// reference of every rate and never needs one.
+  Stream<double?> getCentralBankRate({
+    required String fromCurrency,
+    required String toCurrency,
+    required String preferredCurrency,
+    DateTime? date,
+  }) {
+    Stream<double?> rateOf(String code) => code == preferredCurrency
+        ? Stream.value(1.0)
+        : getLastExchangeRateOf(
+            currencyCode: code,
+            date: date,
+          ).map((event) => event?.exchangeRate);
+
+    return Rx.combineLatest2(
+      rateOf(fromCurrency),
+      rateOf(toCurrency),
+      (from, to) => from == null || to == null || to == 0 ? null : from / to,
+    );
+  }
+
   Stream<double> calculateExchangeRate({
     required String fromCurrency,
     required String toCurrency,

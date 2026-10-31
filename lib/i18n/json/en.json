@@ -596,6 +596,15 @@
     "transfers": "Transfers",
     "transfer-to": "Transfer to {{ account }}",
     "create": "New Transfer",
+    "RATE-DETAILS": {
+      "title": "Exchange rate of this transfer",
+      "applied": "Rate applied",
+      "central-bank": "Central bank rate on this date",
+      "difference": "Compared to the central bank rate",
+      "received-more": "You received more",
+      "received-less": "You received less",
+      "same": "Same as the central bank rate"
+    },
     "need-two-accounts.warning.header": "Ops!",
     "need-two-accounts.warning.message": "At least two accounts are needed to perform this action. If you need to adjust or edit the current balance of this account, click the edit button",
     "FORM": {

@@ -12,6 +12,7 @@ import 'package:monekin/core/database/services/account/asset_service.dart';
 import 'package:monekin/core/database/services/account/security_service.dart';
 import 'package:monekin/core/database/services/currency/currency_service.dart';
 import 'package:monekin/core/database/services/debts/debt_service.dart';
+import 'package:monekin/app/transactions/details/widgets/transfer_rate_card.dart';
 import 'package:monekin/core/database/services/exchange-rate/exchange_rate_service.dart';
 import 'package:monekin/core/database/services/transaction/transaction_service.dart';
 import 'package:monekin/core/extensions/color.extensions.dart';
@@ -739,6 +740,7 @@ class _TransactionDetailsPageState extends State<TransactionDetailsPage> {
                                   ),
                                 ],
                               ),
+                              TransferRateCard(transaction: transaction),
                               exchangeRateCard,
                             ],
                           );
@@ -755,6 +757,7 @@ class _TransactionDetailsPageState extends State<TransactionDetailsPage> {
                               const SizedBox(height: 16),
                               notesCard,
                             ],
+                            TransferRateCard(transaction: transaction),
                             exchangeRateCard,
                           ],
                         );
