@@ -34,7 +34,7 @@ Monekin keeps a single rate per currency, which cannot describe that. EasyMoney 
 - **Transfers use the institution's rate.** A transfer between two of your accounts in different currencies starts from the rate of the institution that holds the origin account. You can pick another institution or type the rate you were given. Without a rate for that institution, it falls back to the central bank rate.
 - **Register and compare in the currency manager.** The exchange rate form of the currency manager has a source: the market rate, or one of your institutions with a buy and a sell rate. While typing, the market rate of that day and the margin over it are shown. The details of a currency list the latest rates of every institution next to the market rate.
 - **Rates are remembered.** After a new transfer, the rate it used is kept as that day's quote of the institution, so you never have to maintain a rate list. A rate that only fell back to the central bank rate is never stored as the institution's.
-- **Transfer details compare the rates.** A transfer shows the rate it got, the central bank rate of that day and the difference in amount and percentage.
+- **Transfer details compare the rates.** A transfer shows the financial institution whose rate it used, the rate it got, the central bank rate of that day and the difference in amount and percentage.
 - **Reporting is unchanged.** Balances, net worth and statistics keep using the central bank rates you maintain under the currencies settings. Only transfers between your own accounts use institution rates.
 
 ## How the exchange rates work
@@ -75,7 +75,7 @@ EasyMoney is a personal project. It is not published in any app store.
 | | |
 | --- | --- |
 | Android application ID | `com.easymoney.easymoney` |
-| Database schema | version 15 |
+| Database schema | version 16 |
 | Languages | English, with the other Monekin languages falling back to English for the new texts |
 
 ## Credits and license

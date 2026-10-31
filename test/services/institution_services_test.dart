@@ -261,6 +261,20 @@ void main() {
       ]);
     });
 
+    test('knows whether there are rates and can delete them all', () async {
+      expect(await rates.hasAnyRate(), isFalse);
+
+      await upsert(bankA, day1, buy: 38);
+      await upsert(bankB, day2, buy: 37.5, currency: 'EUR');
+      expect(await rates.hasAnyRate(), isTrue);
+
+      expect(await rates.deleteAllRates(), 2);
+      expect(await rates.hasAnyRate(), isFalse);
+
+      // The institutions themselves stay.
+      expect(await institutions.getInstitutions().first, hasLength(2));
+    });
+
     test('deleting an institution removes its rates', () async {
       await db.customStatement('PRAGMA foreign_keys = ON');
       await upsert(bankA, day1, buy: 38);

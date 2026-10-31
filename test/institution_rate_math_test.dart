@@ -208,4 +208,41 @@ void main() {
       );
     });
   });
+
+  group('institutionToKeepOnTransfer', () {
+    String? keep({
+      bool conversion = true,
+      bool fromInstitution = false,
+      bool typed = false,
+      String? institution = 'bank-a',
+    }) => institutionToKeepOnTransfer(
+      isConversion: conversion,
+      rateFromInstitution: fromInstitution,
+      amountTypedByUser: typed,
+      institutionId: institution,
+    );
+
+    test('keeps the institution whose own rate was used', () {
+      expect(keep(fromInstitution: true), 'bank-a');
+    });
+
+    test('keeps the institution when the user typed what it gave', () {
+      expect(keep(typed: true), 'bank-a');
+    });
+
+    test('forgets it when the rate only fell back to the central bank', () {
+      expect(keep(), isNull);
+    });
+
+    test('has none without a conversion or without an institution', () {
+      expect(
+        keep(conversion: false, fromInstitution: true, typed: true),
+        isNull,
+      );
+      expect(
+        keep(institution: null, fromInstitution: true, typed: true),
+        isNull,
+      );
+    });
+  });
 }

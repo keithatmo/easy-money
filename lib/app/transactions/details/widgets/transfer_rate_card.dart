@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
+import 'package:monekin/app/institutions/institution_icon.dart';
 import 'package:monekin/app/transactions/details/utils/transfer_rate_comparison.dart';
 import 'package:monekin/core/database/app_db.dart';
 import 'package:monekin/core/database/services/currency/currency_service.dart';
 import 'package:monekin/core/database/services/exchange-rate/exchange_rate_service.dart';
+import 'package:monekin/core/database/services/institution/financial_institution_service.dart';
 import 'package:monekin/core/models/transaction/transaction.dart';
 import 'package:monekin/core/presentation/app_colors.dart';
 import 'package:monekin/core/presentation/widgets/card_with_header.dart';
@@ -77,6 +79,10 @@ class TransferRateCard extends StatelessWidget {
 
                 return Column(
                   children: [
+                    if (transaction.institutionId != null)
+                      _InstitutionTile(
+                        institutionId: transaction.institutionId!,
+                      ),
                     _RateTile(
                       title: t.transfer.rate_details.applied,
                       rate: _describeRate(applied),
@@ -95,6 +101,34 @@ class TransferRateCard extends StatelessWidget {
           },
         ),
       ),
+    );
+  }
+}
+
+/// The financial institution whose rate the transfer used.
+class _InstitutionTile extends StatelessWidget {
+  const _InstitutionTile({required this.institutionId});
+
+  final String institutionId;
+
+  @override
+  Widget build(BuildContext context) {
+    return StreamBuilder(
+      stream: FinancialInstitutionService.instance.getInstitutionById(
+        institutionId,
+      ),
+      builder: (context, snapshot) {
+        final institution = snapshot.data;
+
+        if (institution == null) return const SizedBox.shrink();
+
+        return ListTile(
+          minVerticalPadding: 4,
+          leading: InstitutionIcon(institution: institution),
+          title: Text(Translations.of(context).institutions.account_field),
+          subtitle: Text(institution.name),
+        );
+      },
     );
   }
 }

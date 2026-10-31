@@ -201,3 +201,21 @@ List<LatestInstitutionQuote> latestInstitutionQuotes(
       }(),
   ];
 }
+
+/// The financial institution a transfer keeps as the one whose rate it used,
+/// or null when it did not use one.
+///
+/// Only a conversion between two currencies uses a rate. The institution is
+/// kept when its own rate was applied, or when the user typed the amount they
+/// got from it. A rate that merely fell back to the central bank rate is not
+/// the institution's.
+String? institutionToKeepOnTransfer({
+  required bool isConversion,
+  required bool rateFromInstitution,
+  required bool amountTypedByUser,
+  required String? institutionId,
+}) {
+  if (!isConversion || institutionId == null) return null;
+
+  return rateFromInstitution || amountTypedByUser ? institutionId : null;
+}

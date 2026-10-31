@@ -867,6 +867,7 @@
       "delete-warning-header": "Delete exchange rate?",
       "delete-warning-message": "Only this rate is deleted. Transfers you already made are not changed.",
       "delete-success": "Exchange rate deleted successfully",
+      "preferred-currency-warning": "The rates of your financial institutions are priced in this currency too, so they will be deleted as well.",
       "FORM": {
         "add": "Add exchange rate",
         "edit": "Edit exchange rate",

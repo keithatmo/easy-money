@@ -176,10 +176,15 @@ class _ExchangeRateFormDialogState extends State<ExchangeRateFormDialog> {
     final institution = _institutions.firstWhere((i) => i.id == _institutionId);
 
     try {
+      // Normally loaded long before, but saving must not depend on that.
+      final baseCurrency =
+          userPreferredCurrency ??
+          await CurrencyService.instance.ensureAndGetPreferredCurrency().first;
+
       await InstitutionExchangeRateService.instance.upsertRate(
         institutionId: institution.id,
         currencyCode: _currency!.code,
-        baseCurrencyCode: userPreferredCurrency!.code,
+        baseCurrencyCode: baseCurrency.code,
         date: date,
         buyRate: buy,
         sellRate: sell,

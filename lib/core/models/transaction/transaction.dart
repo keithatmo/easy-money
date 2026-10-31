@@ -35,6 +35,7 @@ class MoneyTransaction extends TransactionInDB {
     super.title,
     super.status,
     super.valueInDestiny,
+    super.institutionId,
     super.locAddress,
     super.locLatitude,
     super.locLongitude,

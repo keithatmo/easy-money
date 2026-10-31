@@ -29,6 +29,7 @@ import 'package:monekin/core/extensions/numbers.extensions.dart';
 import 'package:monekin/core/models/account/account.dart';
 import 'package:monekin/core/models/category/category.dart';
 import 'package:monekin/core/models/debt/debt.dart';
+import 'package:monekin/core/models/institution/institution_rate_math.dart';
 import 'package:monekin/core/models/tags/tag.dart';
 import 'package:monekin/core/models/transaction/recurrency_data.dart';
 import 'package:monekin/core/models/transaction/transaction.dart';
@@ -884,6 +885,14 @@ class TransactionFormController extends ChangeNotifier {
       remainingTransactions:
           recurrentRule.ruleRecurrentLimit?.remainingIterations,
       valueInDestiny: transactionType.isTransfer ? valueInDestiny : null,
+      institutionId: transactionType.isTransfer
+          ? institutionToKeepOnTransfer(
+              isConversion: quote != null,
+              rateFromInstitution: quote?.fromInstitution ?? false,
+              amountTypedByUser: userTypedDestiny,
+              institutionId: transferInstitutionId,
+            )
+          : null,
       categoryID: transactionType.isIncomeOrExpense
           ? selectedCategory?.id
           : null,
@@ -1167,6 +1176,11 @@ class TransactionFormController extends ChangeNotifier {
     valueInDestinyController.text =
         transaction.valueInDestiny?.abs().toString() ?? '';
     _customTransferAmounts = transaction.valueInDestiny != null;
+
+    // Keep the institution the transfer used, even when it is none.
+    if (transaction.type.isTransfer) {
+      _institutionOverride = (id: transaction.institutionId);
+    }
 
     syncAmountFieldFromTransactionValue();
   }
