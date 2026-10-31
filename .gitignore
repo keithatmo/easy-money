@@ -54,3 +54,6 @@ android/app/.cxx/
 app-marketplaces/screenshots/captures/
 app-marketplaces/screenshots/store/*
 !app-marketplaces/screenshots/store/en-US/
+
+# FVM Version Cache
+.fvm/
