@@ -434,6 +434,9 @@ CREATE TABLE IF NOT EXISTS transactions (
   -- In case this transaction is a transfer, the value that will be added to the receiving account. This value can be different from the `value` field if the transfer involves a currency exchange. It will always be in the currency of the receiving account.
   valueInDestiny REAL,
 
+  -- In case this transaction is a transfer, the financial institution whose exchange rate it used. Null when it used the central bank rate (or no rate at all). The transfer keeps its amounts if the institution is deleted.
+  institutionId TEXT REFERENCES financialInstitutions(id) ON DELETE SET NULL ON UPDATE CASCADE,
+
   isHidden BOOLEAN NOT NULL DEFAULT 0,
 
   ----------- Location data --------------

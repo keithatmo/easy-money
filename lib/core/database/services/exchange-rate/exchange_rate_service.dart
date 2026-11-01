@@ -53,6 +53,16 @@ class ExchangeRateService {
     return db.getLastExchangeRates(limit: limit).watch();
   }
 
+  /// Every market rate of every currency, newest first.
+  Stream<List<ExchangeRate>> getAllExchangeRates() {
+    return db
+        .getExchangeRates(
+          predicate: (e, currency) => const Constant(true),
+          limit: -1,
+        )
+        .watch();
+  }
+
   /// Get the exchange rate for a given currency at a specific date, if exists.
   ///
   /// **IMPORTANT:** If there are no exchange rates for the specified date, it will return

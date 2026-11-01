@@ -76,6 +76,18 @@ class InstitutionExchangeRateService {
     )..where((r) => r.id.equals(id))).go();
   }
 
+  /// Whether any institution has entered a rate.
+  Future<bool> hasAnyRate() async {
+    final row = await (db.select(
+      db.institutionExchangeRates,
+    )..limit(1)).getSingleOrNull();
+
+    return row != null;
+  }
+
+  /// Deletes the rates of every institution.
+  Future<int> deleteAllRates() => db.delete(db.institutionExchangeRates).go();
+
   /// All the rates of an institution, newest first.
   Stream<List<InstitutionExchangeRateInDB>> getRatesOf(String institutionId) {
     return (db.select(db.institutionExchangeRates)
@@ -84,6 +96,16 @@ class InstitutionExchangeRateService {
             (r) => OrderingTerm.desc(r.date),
             (r) => OrderingTerm.asc(r.currencyCode),
           ]))
+        .watch();
+  }
+
+  /// The rates every institution entered for [currencyCode], newest first.
+  Stream<List<InstitutionExchangeRateInDB>> getRatesOfCurrency(
+    String currencyCode,
+  ) {
+    return (db.select(db.institutionExchangeRates)
+          ..where((r) => r.currencyCode.equals(currencyCode))
+          ..orderBy([(r) => OrderingTerm.desc(r.date)]))
         .watch();
   }
 

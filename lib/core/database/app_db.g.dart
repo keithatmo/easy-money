@@ -4488,6 +4488,18 @@ class Transactions extends Table with TableInfo<Transactions, TransactionInDB> {
     requiredDuringInsert: false,
     $customConstraints: '',
   );
+  static const VerificationMeta _institutionIdMeta = const VerificationMeta(
+    'institutionId',
+  );
+  late final GeneratedColumn<String> institutionId = GeneratedColumn<String>(
+    'institutionId',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    $customConstraints:
+        'REFERENCES financialInstitutions(id)ON UPDATE CASCADE ON DELETE SET NULL',
+  );
   static const VerificationMeta _isHiddenMeta = const VerificationMeta(
     'isHidden',
   );
@@ -4593,6 +4605,7 @@ class Transactions extends Table with TableInfo<Transactions, TransactionInDB> {
     debtId,
     receivingAccountID,
     valueInDestiny,
+    institutionId,
     isHidden,
     locLatitude,
     locLongitude,
@@ -4709,6 +4722,15 @@ class Transactions extends Table with TableInfo<Transactions, TransactionInDB> {
         valueInDestiny.isAcceptableOrUnknown(
           data['valueInDestiny']!,
           _valueInDestinyMeta,
+        ),
+      );
+    }
+    if (data.containsKey('institutionId')) {
+      context.handle(
+        _institutionIdMeta,
+        institutionId.isAcceptableOrUnknown(
+          data['institutionId']!,
+          _institutionIdMeta,
         ),
       );
     }
@@ -4843,6 +4865,10 @@ class Transactions extends Table with TableInfo<Transactions, TransactionInDB> {
         DriftSqlType.double,
         data['${effectivePrefix}valueInDestiny'],
       ),
+      institutionId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}institutionId'],
+      ),
       isHidden: attachedDatabase.typeMapping.read(
         DriftSqlType.bool,
         data['${effectivePrefix}isHidden'],
@@ -4954,6 +4980,9 @@ class TransactionInDB extends DataClass implements Insertable<TransactionInDB> {
 
   /// In case this transaction is a transfer, the value that will be added to the receiving account. This value can be different from the `value` field if the transfer involves a currency exchange. It will always be in the currency of the receiving account.
   final double? valueInDestiny;
+
+  /// In case this transaction is a transfer, the financial institution whose exchange rate it used. Null when it used the central bank rate (or no rate at all). The transfer keeps its amounts if the institution is deleted.
+  final String? institutionId;
   final bool isHidden;
 
   ///--------- Location data --------------
@@ -4995,6 +5024,7 @@ class TransactionInDB extends DataClass implements Insertable<TransactionInDB> {
     this.debtId,
     this.receivingAccountID,
     this.valueInDestiny,
+    this.institutionId,
     required this.isHidden,
     this.locLatitude,
     this.locLongitude,
@@ -5048,6 +5078,9 @@ class TransactionInDB extends DataClass implements Insertable<TransactionInDB> {
     }
     if (!nullToAbsent || valueInDestiny != null) {
       map['valueInDestiny'] = Variable<double>(valueInDestiny);
+    }
+    if (!nullToAbsent || institutionId != null) {
+      map['institutionId'] = Variable<String>(institutionId);
     }
     map['isHidden'] = Variable<bool>(isHidden);
     if (!nullToAbsent || locLatitude != null) {
@@ -5116,6 +5149,9 @@ class TransactionInDB extends DataClass implements Insertable<TransactionInDB> {
       valueInDestiny: valueInDestiny == null && nullToAbsent
           ? const Value.absent()
           : Value(valueInDestiny),
+      institutionId: institutionId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(institutionId),
       isHidden: Value(isHidden),
       locLatitude: locLatitude == null && nullToAbsent
           ? const Value.absent()
@@ -5165,6 +5201,7 @@ class TransactionInDB extends DataClass implements Insertable<TransactionInDB> {
         json['receivingAccountID'],
       ),
       valueInDestiny: serializer.fromJson<double?>(json['valueInDestiny']),
+      institutionId: serializer.fromJson<String?>(json['institutionId']),
       isHidden: serializer.fromJson<bool>(json['isHidden']),
       locLatitude: serializer.fromJson<double?>(json['locLatitude']),
       locLongitude: serializer.fromJson<double?>(json['locLongitude']),
@@ -5199,6 +5236,7 @@ class TransactionInDB extends DataClass implements Insertable<TransactionInDB> {
       'debtId': serializer.toJson<String?>(debtId),
       'receivingAccountID': serializer.toJson<String?>(receivingAccountID),
       'valueInDestiny': serializer.toJson<double?>(valueInDestiny),
+      'institutionId': serializer.toJson<String?>(institutionId),
       'isHidden': serializer.toJson<bool>(isHidden),
       'locLatitude': serializer.toJson<double?>(locLatitude),
       'locLongitude': serializer.toJson<double?>(locLongitude),
@@ -5229,6 +5267,7 @@ class TransactionInDB extends DataClass implements Insertable<TransactionInDB> {
     Value<String?> debtId = const Value.absent(),
     Value<String?> receivingAccountID = const Value.absent(),
     Value<double?> valueInDestiny = const Value.absent(),
+    Value<String?> institutionId = const Value.absent(),
     bool? isHidden,
     Value<double?> locLatitude = const Value.absent(),
     Value<double?> locLongitude = const Value.absent(),
@@ -5258,6 +5297,9 @@ class TransactionInDB extends DataClass implements Insertable<TransactionInDB> {
     valueInDestiny: valueInDestiny.present
         ? valueInDestiny.value
         : this.valueInDestiny,
+    institutionId: institutionId.present
+        ? institutionId.value
+        : this.institutionId,
     isHidden: isHidden ?? this.isHidden,
     locLatitude: locLatitude.present ? locLatitude.value : this.locLatitude,
     locLongitude: locLongitude.present ? locLongitude.value : this.locLongitude,
@@ -5299,6 +5341,9 @@ class TransactionInDB extends DataClass implements Insertable<TransactionInDB> {
       valueInDestiny: data.valueInDestiny.present
           ? data.valueInDestiny.value
           : this.valueInDestiny,
+      institutionId: data.institutionId.present
+          ? data.institutionId.value
+          : this.institutionId,
       isHidden: data.isHidden.present ? data.isHidden.value : this.isHidden,
       locLatitude: data.locLatitude.present
           ? data.locLatitude.value
@@ -5341,6 +5386,7 @@ class TransactionInDB extends DataClass implements Insertable<TransactionInDB> {
           ..write('debtId: $debtId, ')
           ..write('receivingAccountID: $receivingAccountID, ')
           ..write('valueInDestiny: $valueInDestiny, ')
+          ..write('institutionId: $institutionId, ')
           ..write('isHidden: $isHidden, ')
           ..write('locLatitude: $locLatitude, ')
           ..write('locLongitude: $locLongitude, ')
@@ -5371,6 +5417,7 @@ class TransactionInDB extends DataClass implements Insertable<TransactionInDB> {
     debtId,
     receivingAccountID,
     valueInDestiny,
+    institutionId,
     isHidden,
     locLatitude,
     locLongitude,
@@ -5400,6 +5447,7 @@ class TransactionInDB extends DataClass implements Insertable<TransactionInDB> {
           other.debtId == this.debtId &&
           other.receivingAccountID == this.receivingAccountID &&
           other.valueInDestiny == this.valueInDestiny &&
+          other.institutionId == this.institutionId &&
           other.isHidden == this.isHidden &&
           other.locLatitude == this.locLatitude &&
           other.locLongitude == this.locLongitude &&
@@ -5427,6 +5475,7 @@ class TransactionsCompanion extends UpdateCompanion<TransactionInDB> {
   final Value<String?> debtId;
   final Value<String?> receivingAccountID;
   final Value<double?> valueInDestiny;
+  final Value<String?> institutionId;
   final Value<bool> isHidden;
   final Value<double?> locLatitude;
   final Value<double?> locLongitude;
@@ -5453,6 +5502,7 @@ class TransactionsCompanion extends UpdateCompanion<TransactionInDB> {
     this.debtId = const Value.absent(),
     this.receivingAccountID = const Value.absent(),
     this.valueInDestiny = const Value.absent(),
+    this.institutionId = const Value.absent(),
     this.isHidden = const Value.absent(),
     this.locLatitude = const Value.absent(),
     this.locLongitude = const Value.absent(),
@@ -5480,6 +5530,7 @@ class TransactionsCompanion extends UpdateCompanion<TransactionInDB> {
     this.debtId = const Value.absent(),
     this.receivingAccountID = const Value.absent(),
     this.valueInDestiny = const Value.absent(),
+    this.institutionId = const Value.absent(),
     this.isHidden = const Value.absent(),
     this.locLatitude = const Value.absent(),
     this.locLongitude = const Value.absent(),
@@ -5511,6 +5562,7 @@ class TransactionsCompanion extends UpdateCompanion<TransactionInDB> {
     Expression<String>? debtId,
     Expression<String>? receivingAccountID,
     Expression<double>? valueInDestiny,
+    Expression<String>? institutionId,
     Expression<bool>? isHidden,
     Expression<double>? locLatitude,
     Expression<double>? locLongitude,
@@ -5538,6 +5590,7 @@ class TransactionsCompanion extends UpdateCompanion<TransactionInDB> {
       if (debtId != null) 'debtId': debtId,
       if (receivingAccountID != null) 'receivingAccountID': receivingAccountID,
       if (valueInDestiny != null) 'valueInDestiny': valueInDestiny,
+      if (institutionId != null) 'institutionId': institutionId,
       if (isHidden != null) 'isHidden': isHidden,
       if (locLatitude != null) 'locLatitude': locLatitude,
       if (locLongitude != null) 'locLongitude': locLongitude,
@@ -5568,6 +5621,7 @@ class TransactionsCompanion extends UpdateCompanion<TransactionInDB> {
     Value<String?>? debtId,
     Value<String?>? receivingAccountID,
     Value<double?>? valueInDestiny,
+    Value<String?>? institutionId,
     Value<bool>? isHidden,
     Value<double?>? locLatitude,
     Value<double?>? locLongitude,
@@ -5595,6 +5649,7 @@ class TransactionsCompanion extends UpdateCompanion<TransactionInDB> {
       debtId: debtId ?? this.debtId,
       receivingAccountID: receivingAccountID ?? this.receivingAccountID,
       valueInDestiny: valueInDestiny ?? this.valueInDestiny,
+      institutionId: institutionId ?? this.institutionId,
       isHidden: isHidden ?? this.isHidden,
       locLatitude: locLatitude ?? this.locLatitude,
       locLongitude: locLongitude ?? this.locLongitude,
@@ -5663,6 +5718,9 @@ class TransactionsCompanion extends UpdateCompanion<TransactionInDB> {
     if (valueInDestiny.present) {
       map['valueInDestiny'] = Variable<double>(valueInDestiny.value);
     }
+    if (institutionId.present) {
+      map['institutionId'] = Variable<String>(institutionId.value);
+    }
     if (isHidden.present) {
       map['isHidden'] = Variable<bool>(isHidden.value);
     }
@@ -5714,6 +5772,7 @@ class TransactionsCompanion extends UpdateCompanion<TransactionInDB> {
           ..write('debtId: $debtId, ')
           ..write('receivingAccountID: $receivingAccountID, ')
           ..write('valueInDestiny: $valueInDestiny, ')
+          ..write('institutionId: $institutionId, ')
           ..write('isHidden: $isHidden, ')
           ..write('locLatitude: $locLatitude, ')
           ..write('locLongitude: $locLongitude, ')
@@ -12590,6 +12649,7 @@ abstract class _$AppDB extends GeneratedDatabase {
         iban: row.readNullable<String>('iban'),
         swift: row.readNullable<String>('swift'),
         color: row.readNullable<String>('color'),
+        institutionId: row.readNullable<String>('institutionId'),
       ),
     );
   }
@@ -13451,6 +13511,20 @@ abstract class _$AppDB extends GeneratedDatabase {
     WritePropagation(
       on: TableUpdateQuery.onTableName(
         'accounts',
+        limitUpdateKind: UpdateKind.update,
+      ),
+      result: [TableUpdate('transactions', kind: UpdateKind.update)],
+    ),
+    WritePropagation(
+      on: TableUpdateQuery.onTableName(
+        'financialInstitutions',
+        limitUpdateKind: UpdateKind.delete,
+      ),
+      result: [TableUpdate('transactions', kind: UpdateKind.update)],
+    ),
+    WritePropagation(
+      on: TableUpdateQuery.onTableName(
+        'financialInstitutions',
         limitUpdateKind: UpdateKind.update,
       ),
       result: [TableUpdate('transactions', kind: UpdateKind.update)],
@@ -14490,6 +14564,24 @@ final class $FinancialInstitutionsReferences
     );
   }
 
+  static MultiTypedResultKey<Transactions, List<TransactionInDB>>
+  _transactionsRefsTable(_$AppDB db) => MultiTypedResultKey.fromTable(
+    db.transactions,
+    aliasName: 'financialInstitutions__id__transactions__institutionId',
+  );
+
+  $TransactionsProcessedTableManager get transactionsRefs {
+    final manager = $TransactionsTableManager(
+      $_db,
+      $_db.transactions,
+    ).filter((f) => f.institutionId.id.sqlEquals($_itemColumn<String>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(_transactionsRefsTable($_db));
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
+
   static MultiTypedResultKey<
     InstitutionExchangeRates,
     List<InstitutionExchangeRateInDB>
@@ -14568,6 +14660,31 @@ class $FinancialInstitutionsFilterComposer
           }) => $AccountsFilterComposer(
             $db: $db,
             $table: $db.accounts,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
+  Expression<bool> transactionsRefs(
+    Expression<bool> Function($TransactionsFilterComposer f) f,
+  ) {
+    final $TransactionsFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.transactions,
+      getReferencedColumn: (t) => t.institutionId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $TransactionsFilterComposer(
+            $db: $db,
+            $table: $db.transactions,
             $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
             joinBuilder: joinBuilder,
             $removeJoinBuilderFromRootComposer:
@@ -14689,6 +14806,31 @@ class $FinancialInstitutionsAnnotationComposer
     return f(composer);
   }
 
+  Expression<T> transactionsRefs<T extends Object>(
+    Expression<T> Function($TransactionsAnnotationComposer a) f,
+  ) {
+    final $TransactionsAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.transactions,
+      getReferencedColumn: (t) => t.institutionId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $TransactionsAnnotationComposer(
+            $db: $db,
+            $table: $db.transactions,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
   Expression<T> institutionExchangeRatesRefs<T extends Object>(
     Expression<T> Function($InstitutionExchangeRatesAnnotationComposer a) f,
   ) {
@@ -14731,6 +14873,7 @@ class $FinancialInstitutionsTableManager
           FinancialInstitutionInDB,
           PrefetchHooks Function({
             bool accountsRefs,
+            bool transactionsRefs,
             bool institutionExchangeRatesRefs,
           })
         > {
@@ -14786,11 +14929,16 @@ class $FinancialInstitutionsTableManager
               )
               .toList(),
           prefetchHooksCallback:
-              ({accountsRefs = false, institutionExchangeRatesRefs = false}) {
+              ({
+                accountsRefs = false,
+                transactionsRefs = false,
+                institutionExchangeRatesRefs = false,
+              }) {
                 return PrefetchHooks(
                   db: db,
                   explicitlyWatchedTables: [
                     if (accountsRefs) db.accounts,
+                    if (transactionsRefs) db.transactions,
                     if (institutionExchangeRatesRefs)
                       db.institutionExchangeRates,
                   ],
@@ -14812,6 +14960,27 @@ class $FinancialInstitutionsTableManager
                                 table,
                                 p0,
                               ).accountsRefs,
+                          referencedItemsForCurrentItem:
+                              (item, referencedItems) => referencedItems.where(
+                                (e) => e.institutionId == item.id,
+                              ),
+                          typedResults: items,
+                        ),
+                      if (transactionsRefs)
+                        await $_getPrefetchedData<
+                          FinancialInstitutionInDB,
+                          FinancialInstitutions,
+                          TransactionInDB
+                        >(
+                          currentTable: table,
+                          referencedTable: $FinancialInstitutionsReferences
+                              ._transactionsRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $FinancialInstitutionsReferences(
+                                db,
+                                table,
+                                p0,
+                              ).transactionsRefs,
                           referencedItemsForCurrentItem:
                               (item, referencedItems) => referencedItems.where(
                                 (e) => e.institutionId == item.id,
@@ -14861,6 +15030,7 @@ typedef $FinancialInstitutionsProcessedTableManager =
       FinancialInstitutionInDB,
       PrefetchHooks Function({
         bool accountsRefs,
+        bool transactionsRefs,
         bool institutionExchangeRatesRefs,
       })
     >;
@@ -18449,6 +18619,7 @@ typedef $TransactionsCreateCompanionBuilder =
       Value<String?> debtId,
       Value<String?> receivingAccountID,
       Value<double?> valueInDestiny,
+      Value<String?> institutionId,
       Value<bool> isHidden,
       Value<double?> locLatitude,
       Value<double?> locLongitude,
@@ -18477,6 +18648,7 @@ typedef $TransactionsUpdateCompanionBuilder =
       Value<String?> debtId,
       Value<String?> receivingAccountID,
       Value<double?> valueInDestiny,
+      Value<String?> institutionId,
       Value<bool> isHidden,
       Value<double?> locLatitude,
       Value<double?> locLongitude,
@@ -18588,6 +18760,24 @@ final class $TransactionsReferences
       $_db.accounts,
     ).filter((f) => f.id.sqlEquals($_column));
     final item = $_typedResult.readTableOrNull(_receivingAccountIDTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+
+  static FinancialInstitutions _institutionIdTable(_$AppDB db) => db
+      .financialInstitutions
+      .createAlias('transactions__institutionId__financialInstitutions__id');
+
+  $FinancialInstitutionsProcessedTableManager? get institutionId {
+    final $_column = $_itemColumn<String>('institutionId');
+    if ($_column == null) return null;
+    final manager = $FinancialInstitutionsTableManager(
+      $_db,
+      $_db.financialInstitutions,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_institutionIdTable($_db));
     if (item == null) return manager;
     return ProcessedTableManager(
       manager.$state.copyWith(prefetchedData: [item]),
@@ -18845,6 +19035,29 @@ class $TransactionsFilterComposer extends Composer<_$AppDB, Transactions> {
           }) => $AccountsFilterComposer(
             $db: $db,
             $table: $db.accounts,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $FinancialInstitutionsFilterComposer get institutionId {
+    final $FinancialInstitutionsFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.institutionId,
+      referencedTable: $db.financialInstitutions,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $FinancialInstitutionsFilterComposer(
+            $db: $db,
+            $table: $db.financialInstitutions,
             $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
             joinBuilder: joinBuilder,
             $removeJoinBuilderFromRootComposer:
@@ -19115,6 +19328,29 @@ class $TransactionsOrderingComposer extends Composer<_$AppDB, Transactions> {
     );
     return composer;
   }
+
+  $FinancialInstitutionsOrderingComposer get institutionId {
+    final $FinancialInstitutionsOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.institutionId,
+      referencedTable: $db.financialInstitutions,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $FinancialInstitutionsOrderingComposer(
+            $db: $db,
+            $table: $db.financialInstitutions,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
 }
 
 class $TransactionsAnnotationComposer extends Composer<_$AppDB, Transactions> {
@@ -19334,6 +19570,29 @@ class $TransactionsAnnotationComposer extends Composer<_$AppDB, Transactions> {
     return composer;
   }
 
+  $FinancialInstitutionsAnnotationComposer get institutionId {
+    final $FinancialInstitutionsAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.institutionId,
+      referencedTable: $db.financialInstitutions,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $FinancialInstitutionsAnnotationComposer(
+            $db: $db,
+            $table: $db.financialInstitutions,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
   Expression<T> transactionTagsRefs<T extends Object>(
     Expression<T> Function($TransactionTagsAnnotationComposer a) f,
   ) {
@@ -19380,6 +19639,7 @@ class $TransactionsTableManager
             bool categoryID,
             bool debtId,
             bool receivingAccountID,
+            bool institutionId,
             bool transactionTagsRefs,
           })
         > {
@@ -19412,6 +19672,7 @@ class $TransactionsTableManager
                 Value<String?> debtId = const Value.absent(),
                 Value<String?> receivingAccountID = const Value.absent(),
                 Value<double?> valueInDestiny = const Value.absent(),
+                Value<String?> institutionId = const Value.absent(),
                 Value<bool> isHidden = const Value.absent(),
                 Value<double?> locLatitude = const Value.absent(),
                 Value<double?> locLongitude = const Value.absent(),
@@ -19438,6 +19699,7 @@ class $TransactionsTableManager
                 debtId: debtId,
                 receivingAccountID: receivingAccountID,
                 valueInDestiny: valueInDestiny,
+                institutionId: institutionId,
                 isHidden: isHidden,
                 locLatitude: locLatitude,
                 locLongitude: locLongitude,
@@ -19466,6 +19728,7 @@ class $TransactionsTableManager
                 Value<String?> debtId = const Value.absent(),
                 Value<String?> receivingAccountID = const Value.absent(),
                 Value<double?> valueInDestiny = const Value.absent(),
+                Value<String?> institutionId = const Value.absent(),
                 Value<bool> isHidden = const Value.absent(),
                 Value<double?> locLatitude = const Value.absent(),
                 Value<double?> locLongitude = const Value.absent(),
@@ -19492,6 +19755,7 @@ class $TransactionsTableManager
                 debtId: debtId,
                 receivingAccountID: receivingAccountID,
                 valueInDestiny: valueInDestiny,
+                institutionId: institutionId,
                 isHidden: isHidden,
                 locLatitude: locLatitude,
                 locLongitude: locLongitude,
@@ -19516,6 +19780,7 @@ class $TransactionsTableManager
                 categoryID = false,
                 debtId = false,
                 receivingAccountID = false,
+                institutionId = false,
                 transactionTagsRefs = false,
               }) {
                 return PrefetchHooks(
@@ -19617,6 +19882,19 @@ class $TransactionsTableManager
                                   )
                                   as T;
                         }
+                        if (institutionId) {
+                          state =
+                              state.withJoin(
+                                    currentTable: table,
+                                    currentColumn: table.institutionId,
+                                    referencedTable: $TransactionsReferences
+                                        ._institutionIdTable(db),
+                                    referencedColumn: $TransactionsReferences
+                                        ._institutionIdTable(db)
+                                        .id,
+                                  )
+                                  as T;
+                        }
 
                         return state;
                       },
@@ -19670,6 +19948,7 @@ typedef $TransactionsProcessedTableManager =
         bool categoryID,
         bool debtId,
         bool receivingAccountID,
+        bool institutionId,
         bool transactionTagsRefs,
       })
     >;

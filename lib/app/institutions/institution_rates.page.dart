@@ -3,15 +3,21 @@ import 'package:intl/intl.dart';
 import 'package:monekin/app/institutions/institution_form_page.dart';
 import 'package:monekin/app/institutions/institution_icon.dart';
 import 'package:monekin/app/institutions/institution_rate_form.dart';
+import 'package:monekin/app/institutions/rate_margin_text.dart';
 import 'package:monekin/app/layout/page_framework.dart';
 import 'package:monekin/core/database/app_db.dart';
+import 'package:monekin/core/database/services/currency/currency_service.dart';
+import 'package:monekin/core/database/services/exchange-rate/exchange_rate_service.dart';
 import 'package:monekin/core/database/services/institution/financial_institution_service.dart';
 import 'package:monekin/core/database/services/institution/institution_exchange_rate_service.dart';
+import 'package:monekin/core/models/exchange-rate/exchange_rate.dart';
+import 'package:monekin/core/models/institution/institution_rate_math.dart';
 import 'package:monekin/core/presentation/helpers/snackbar.dart';
 import 'package:monekin/core/presentation/widgets/confirm_dialog.dart';
 import 'package:monekin/core/presentation/widgets/no_results.dart';
 import 'package:monekin/core/routes/route_utils.dart';
 import 'package:monekin/i18n/generated/translations.g.dart';
+import 'package:rxdart/rxdart.dart';
 
 /// The exchange rates a financial institution applies, newest first.
 class InstitutionRatesPage extends StatelessWidget {
@@ -69,11 +75,20 @@ class _RatesList extends StatelessWidget {
     final t = Translations.of(context);
 
     return StreamBuilder(
-      stream: InstitutionExchangeRateService.instance.getRatesOf(institutionId),
+      stream: Rx.combineLatest3(
+        InstitutionExchangeRateService.instance.getRatesOf(institutionId),
+        ExchangeRateService.instance.getAllExchangeRates(),
+        CurrencyService.instance.ensureAndGetPreferredCurrency(),
+        (rates, marketRates, preferred) => (rates, marketRates, preferred),
+      ),
       builder: (context, snapshot) {
-        final rates = snapshot.data;
+        final data = snapshot.data;
 
-        if (rates == null) return const LinearProgressIndicator();
+        if (data == null) return const LinearProgressIndicator();
+
+        final rates = data.$1;
+        final marketRates = data.$2;
+        final baseCurrencyCode = data.$3.code;
 
         if (rates.isEmpty) {
           return NoResults(
@@ -86,8 +101,12 @@ class _RatesList extends StatelessWidget {
           padding: const EdgeInsets.fromLTRB(16, 8, 16, 96),
           itemCount: rates.length,
           separatorBuilder: (context, index) => const SizedBox(height: 8),
-          itemBuilder: (context, index) =>
-              _RateTile(rate: rates[index], institutionId: institutionId),
+          itemBuilder: (context, index) => _RateTile(
+            rate: rates[index],
+            institutionId: institutionId,
+            marketRates: marketRates,
+            baseCurrencyCode: baseCurrencyCode,
+          ),
         );
       },
     );
@@ -95,12 +114,39 @@ class _RatesList extends StatelessWidget {
 }
 
 class _RateTile extends StatelessWidget {
-  const _RateTile({required this.rate, required this.institutionId});
+  const _RateTile({
+    required this.rate,
+    required this.institutionId,
+    required this.marketRates,
+    required this.baseCurrencyCode,
+  });
 
   final InstitutionExchangeRateInDB rate;
   final String institutionId;
 
-  String _format(double? value) => value == null ? '–' : value.toString();
+  /// The market rates of every currency, used to show how far the rate is
+  /// from the market.
+  final List<ExchangeRate> marketRates;
+  final String baseCurrencyCode;
+
+  /// The rate with its margin over the market rate of that day, e.g. "38 (+1.33%)".
+  /// The margin is left out when there is nothing to compare with.
+  String _format(double? value) {
+    if (value == null) return '–';
+
+    final market = rate.baseCurrencyCode == baseCurrencyCode
+        ? marketRateOnOrBefore(
+            marketRates.where((m) => m.currencyCode == rate.currencyCode),
+            rate.date,
+          )
+        : null;
+
+    final margin = rateMargin(value, market?.exchangeRate);
+
+    return margin == null
+        ? value.toString()
+        : '$value (${formatRateMargin(margin)})';
+  }
 
   Future<void> _delete(BuildContext context) async {
     final t = Translations.of(context);

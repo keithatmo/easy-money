@@ -8,6 +8,7 @@ import 'package:monekin/app/layout/page_framework.dart';
 import 'package:monekin/app/settings/widgets/settings_list_utils.dart';
 import 'package:monekin/core/database/services/currency/currency_service.dart';
 import 'package:monekin/core/database/services/exchange-rate/exchange_rate_service.dart';
+import 'package:monekin/core/database/services/institution/institution_exchange_rate_service.dart';
 import 'package:monekin/core/database/services/user-setting/user_setting_service.dart';
 import 'package:monekin/core/extensions/padding.extension.dart';
 import 'package:monekin/core/models/currency/currency.dart';
@@ -23,22 +24,37 @@ import '../../core/presentation/widgets/no_results.dart';
 class CurrencyManagerPage extends StatelessWidget {
   const CurrencyManagerPage({super.key});
 
-  void changePreferredCurrency(BuildContext context, Currency newCurrency) {
+  Future<void> changePreferredCurrency(
+    BuildContext context,
+    Currency newCurrency,
+  ) async {
     final t = Translations.of(context);
 
-    confirmDialog(
+    // The rates of the financial institutions are priced in the preferred
+    // currency too, so they are of no use after the change.
+    final hasInstitutionRates = await InstitutionExchangeRateService.instance
+        .hasAnyRate();
+
+    if (!context.mounted) return;
+
+    final isConfirmed = await confirmDialog(
       context,
       dialogTitle: t.currencies.change_preferred_currency_title,
-      contentParagraphs: [Text(t.currencies.change_preferred_currency_msg)],
-    ).then((isConfirmed) {
-      if (isConfirmed != true) return;
+      contentParagraphs: [
+        Text(t.currencies.change_preferred_currency_msg),
+        if (hasInstitutionRates)
+          Text(t.institutions.rates.preferred_currency_warning),
+      ],
+    );
 
-      UserSettingService.instance
-          .setItem(SettingKey.preferredCurrency, newCurrency.code)
-          .then((value) {
-            ExchangeRateService.instance.deleteExchangeRates();
-          });
-    });
+    if (isConfirmed != true) return;
+
+    await UserSettingService.instance.setItem(
+      SettingKey.preferredCurrency,
+      newCurrency.code,
+    );
+    await ExchangeRateService.instance.deleteExchangeRates();
+    await InstitutionExchangeRateService.instance.deleteAllRates();
   }
 
   Future<void> addExchangeRate(BuildContext context) async {
@@ -109,7 +125,10 @@ class CurrencyManagerPage extends StatelessWidget {
                                   await Future.delayed(
                                     const Duration(milliseconds: 250),
                                   );
-                                  changePreferredCurrency(context, newCurrency);
+                                  await changePreferredCurrency(
+                                    context,
+                                    newCurrency,
+                                  );
                                 },
                               ),
                             );

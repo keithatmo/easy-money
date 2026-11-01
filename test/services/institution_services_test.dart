@@ -248,6 +248,33 @@ void main() {
       expect((await rates.getRatesOf(bankA).first).map((r) => r.buyRate), [38]);
     });
 
+    test('lists the rates of one currency of every institution', () async {
+      await upsert(bankA, day1, buy: 38);
+      await upsert(bankB, day2, buy: 37.5);
+      await upsert(bankA, day2, buy: 99, currency: 'EUR');
+
+      final usdRates = await rates.getRatesOfCurrency('USD').first;
+
+      expect(usdRates.map((r) => (r.institutionId, r.buyRate)), [
+        (bankB, 37.5),
+        (bankA, 38.0),
+      ]);
+    });
+
+    test('knows whether there are rates and can delete them all', () async {
+      expect(await rates.hasAnyRate(), isFalse);
+
+      await upsert(bankA, day1, buy: 38);
+      await upsert(bankB, day2, buy: 37.5, currency: 'EUR');
+      expect(await rates.hasAnyRate(), isTrue);
+
+      expect(await rates.deleteAllRates(), 2);
+      expect(await rates.hasAnyRate(), isFalse);
+
+      // The institutions themselves stay.
+      expect(await institutions.getInstitutions().first, hasLength(2));
+    });
+
     test('deleting an institution removes its rates', () async {
       await db.customStatement('PRAGMA foreign_keys = ON');
       await upsert(bankA, day1, buy: 38);
