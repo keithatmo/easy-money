@@ -12890,6 +12890,7 @@ abstract class _$AppDB extends GeneratedDatabase {
           row.readNullable<String>('status'),
         ),
         valueInDestiny: row.readNullable<double>('valueInDestiny'),
+        institutionId: row.readNullable<String>('institutionId'),
         locAddress: row.readNullable<String>('locAddress'),
         locLatitude: row.readNullable<double>('locLatitude'),
         locLongitude: row.readNullable<double>('locLongitude'),

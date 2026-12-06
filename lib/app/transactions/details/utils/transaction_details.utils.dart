@@ -5,9 +5,13 @@ import 'package:monekin/core/database/app_db.dart';
 import 'package:monekin/core/database/services/account/holding_service.dart';
 import 'package:monekin/core/database/services/account/security_service.dart';
 import 'package:monekin/core/database/services/exchange-rate/exchange_rate_service.dart';
+import 'package:monekin/core/database/services/institution/institution_exchange_rate_service.dart';
+import 'package:monekin/core/database/services/institution/transfer_rate_quote.dart';
 import 'package:monekin/core/database/services/tags/tags_service.dart';
 import 'package:monekin/core/database/services/transaction/transaction_service.dart';
+import 'package:monekin/core/extensions/numbers.extensions.dart';
 import 'package:monekin/core/models/account/account.dart';
+import 'package:monekin/core/models/institution/institution_rate_math.dart';
 import 'package:monekin/core/models/transaction/transaction.dart';
 import 'package:monekin/core/presentation/helpers/snackbar.dart';
 import 'package:monekin/core/presentation/widgets/confirm_dialog.dart';
@@ -51,11 +55,16 @@ List<ListTileActionItem> getPayActions(
 /// For recurrent security trades the cash amount stays fixed and the quantity
 /// is resized with [securityPrice] (in the security currency), converted to the
 /// account currency with [securityToAccountRate].
+///
+/// A recurrent transfer between two currencies is received at the rate of the
+/// day it is paid ([transferQuote]), not the one it was created with: the sent
+/// amount stays fixed and the received amount and institution follow the quote.
 TransactionInDB buildAcceptedTransaction(
   MoneyTransaction transaction, {
   required DateTime datetime,
   double? securityPrice,
   double securityToAccountRate = 1,
+  TransferRateQuote? transferQuote,
 }) {
   const nullValue = drift.Value(null);
 
@@ -65,8 +74,32 @@ TransactionInDB buildAcceptedTransaction(
       securityPrice != null &&
       securityPrice > 0;
 
+  final reconvertTransfer =
+      transaction.recurrentInfo.isRecurrent &&
+      transaction.isTransfer &&
+      transferQuote != null &&
+      transaction.receivingAccount != null &&
+      transaction.valueInDestiny != null;
+
   return transaction.copyWith(
     date: datetime,
+    valueInDestiny: reconvertTransfer
+        ? drift.Value(
+            (transaction.value.abs() * transferQuote.rate).roundWithDecimals(
+              transaction.receivingAccount!.currency.decimalPlaces,
+            ),
+          )
+        : const drift.Value.absent(),
+    institutionId: reconvertTransfer
+        ? drift.Value(
+            institutionToKeepOnTransfer(
+              isConversion: true,
+              rateFromInstitution: transferQuote.fromInstitution,
+              amountTypedByUser: false,
+              institutionId: _transferInstitutionId(transaction),
+            ),
+          )
+        : const drift.Value.absent(),
     quantity: resizeTrade
         ? drift.Value(
             (transaction.quantity ?? 0).sign *
@@ -88,6 +121,42 @@ TransactionInDB buildAcceptedTransaction(
     endDate: nullValue,
     remainingTransactions: nullValue,
   );
+}
+
+/// The institution whose rate a recurrent transfer uses: the one it was made
+/// with, or else the one of the origin account.
+String? _transferInstitutionId(MoneyTransaction transaction) =>
+    transaction.institutionId ?? transaction.account.institutionId;
+
+/// The quote a recurrent transfer between two currencies gets when paid on
+/// [datetime], or null when paying it needs no new rate.
+///
+/// [baseCurrency] and the services only need to be given by tests.
+Future<TransferRateQuote?> quoteForTransferPayment(
+  MoneyTransaction transaction, {
+  required DateTime datetime,
+  String? baseCurrency,
+  InstitutionExchangeRateService? institutionRates,
+  ExchangeRateService? marketRates,
+}) async {
+  final receivingAccount = transaction.receivingAccount;
+
+  if (!transaction.recurrentInfo.isRecurrent ||
+      !transaction.isTransfer ||
+      receivingAccount == null ||
+      receivingAccount.currencyId == transaction.account.currencyId) {
+    return null;
+  }
+
+  return transferRateQuoteFor(
+    fromCurrency: transaction.account.currencyId,
+    toCurrency: receivingAccount.currencyId,
+    institutionId: _transferInstitutionId(transaction),
+    date: datetime,
+    baseCurrency: baseCurrency,
+    institutionRates: institutionRates,
+    marketRates: marketRates,
+  ).first;
 }
 
 Future<void> _payTransaction(
@@ -118,11 +187,17 @@ Future<void> _payTransaction(
         .first;
   }
 
+  final transferQuote = await quoteForTransferPayment(
+    transaction,
+    datetime: datetime,
+  );
+
   final transactionToPost = buildAcceptedTransaction(
     transaction,
     datetime: datetime,
     securityPrice: securityPrice,
     securityToAccountRate: securityToAccountRate,
+    transferQuote: transferQuote,
   );
 
   if (!context.mounted) return;
@@ -138,6 +213,19 @@ Future<void> _payTransaction(
               )
             : t.transaction.next_payments.accept_dialog_msg_single,
       ),
+      if (transferQuote != null && transactionToPost.valueInDestiny != null)
+        Text(
+          t.transaction.next_payments.accept_dialog_transfer(
+            amount: UINumberFormatter.currency(
+              amountToConvert: transactionToPost.valueInDestiny!,
+              currency: transaction.receivingAccount!.currency,
+            ).getFormattedAmount(),
+            rate: UINumberFormatter.decimal(
+              amountToConvert: transferQuote.rate,
+              decimalDigits: 4,
+            ).getFormattedAmount(),
+          ),
+        ),
       if (securityPrice != null && securityPrice > 0)
         Text(
           t.transaction.next_payments.accept_dialog_trade(

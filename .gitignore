@@ -57,3 +57,5 @@ app-marketplaces/screenshots/store/*
 
 # FVM Version Cache
 .fvm/
+# Anonymized backups used for manual testing
+scripts/*.db
