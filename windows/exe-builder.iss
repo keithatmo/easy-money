@@ -2,7 +2,7 @@
 ; SEE THE DOCUMENTATION FOR DETAILS ON CREATING INNO SETUP SCRIPT FILES!
 ; Non-commercial use only
 #define MyAppName "EasyMoney"
-#define MyAppVersion "10.2.2"
+#define MyAppVersion "1.0.0"
 #define MyAppPublisher "EasyMoney"
 #define MyAppURL "https://github.com/Keith-sys/easy-money"
 #define MyAppExeName "easymoney.exe"
