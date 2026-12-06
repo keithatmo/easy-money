@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:monekin/app/transactions/details/utils/transaction_details.utils.dart';
 import 'package:monekin/core/database/app_db.dart';
+import 'package:monekin/core/database/services/institution/transfer_rate_quote.dart';
 import 'package:monekin/core/models/account/account.dart';
 import 'package:monekin/core/models/date-utils/periodicity.dart';
 import 'package:monekin/core/models/transaction/transaction.dart';
@@ -129,6 +130,112 @@ void main() {
 
       expect(accepted.quantity, 2);
       expect(accepted.pricePerUnit, 50);
+    });
+  });
+
+  group('accepting a recurrent transfer between two currencies', () {
+    AccountInDB account(String id, String currency, {String? institutionId}) =>
+        AccountInDB(
+          id: id,
+          name: id,
+          iniValue: 0,
+          date: DateTime(2026),
+          type: AccountType.money,
+          isSaving: false,
+          trackingMode: AccountTrackingMode.transactions,
+          iconId: 'wallet',
+          displayOrder: 0,
+          currencyId: currency,
+          institutionId: institutionId,
+        );
+
+    CurrencyInDB currency(String code) => CurrencyInDB(
+      code: code,
+      symbol: code,
+      name: code,
+      decimalPlaces: 2,
+      isDefault: false,
+      type: 0,
+    );
+
+    MoneyTransaction recurrentTransfer({
+      String? institutionId,
+      bool recurrent = true,
+    }) => MoneyTransaction(
+      id: 'recurrent-transfer',
+      date: DateTime(2026, 5, 15),
+      value: -100,
+      valueInDestiny: 3800,
+      institutionId: institutionId,
+      isHidden: false,
+      type: TransactionType.transfer,
+      account: account('usd', 'USD', institutionId: 'bank'),
+      accountCurrency: currency('USD'),
+      receivingAccount: account('srd', 'SRD'),
+      receivingAccountCurrency: currency('SRD'),
+      currentValueInPreferredCurrency: -100,
+      tags: const [],
+      intervalEach: recurrent ? 1 : null,
+      intervalPeriod: recurrent ? Periodicity.month : null,
+    );
+
+    test('receives the amount at the quote of the payment day', () {
+      final accepted = buildAcceptedTransaction(
+        recurrentTransfer(institutionId: 'bank'),
+        datetime: DateTime(2026, 6, 15),
+        transferQuote: const TransferRateQuote(
+          rate: 40.126,
+          fromInstitution: true,
+        ),
+      );
+
+      expect(accepted.value, -100);
+      expect(accepted.valueInDestiny, 4012.6);
+      expect(accepted.institutionId, 'bank');
+    });
+
+    test('drops the institution when the quote fell back to the market', () {
+      final accepted = buildAcceptedTransaction(
+        recurrentTransfer(institutionId: 'bank'),
+        datetime: DateTime(2026, 6, 15),
+        transferQuote: const TransferRateQuote(
+          rate: 39,
+          fromInstitution: false,
+        ),
+      );
+
+      expect(accepted.valueInDestiny, 3900);
+      expect(accepted.institutionId, isNull);
+    });
+
+    test('picks up the institution of the origin account when unset', () {
+      final accepted = buildAcceptedTransaction(
+        recurrentTransfer(),
+        datetime: DateTime(2026, 6, 15),
+        transferQuote: const TransferRateQuote(rate: 40, fromInstitution: true),
+      );
+
+      expect(accepted.institutionId, 'bank');
+    });
+
+    test('keeps the amounts when there is no quote', () {
+      final accepted = buildAcceptedTransaction(
+        recurrentTransfer(institutionId: 'bank'),
+        datetime: DateTime(2026, 6, 15),
+      );
+
+      expect(accepted.valueInDestiny, 3800);
+      expect(accepted.institutionId, 'bank');
+    });
+
+    test('a one-off transfer is left as it is', () {
+      final accepted = buildAcceptedTransaction(
+        recurrentTransfer(institutionId: 'bank', recurrent: false),
+        datetime: DateTime(2026, 6, 15),
+        transferQuote: const TransferRateQuote(rate: 40, fromInstitution: true),
+      );
+
+      expect(accepted.valueInDestiny, 3800);
     });
   });
 }

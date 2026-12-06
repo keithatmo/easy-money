@@ -19,6 +19,7 @@ import 'package:monekin/core/database/services/category/category_service.dart';
 import 'package:monekin/core/database/services/currency/currency_service.dart';
 import 'package:monekin/core/database/services/exchange-rate/exchange_rate_service.dart';
 import 'package:monekin/core/database/services/institution/institution_exchange_rate_service.dart';
+import 'package:monekin/core/database/services/institution/transfer_rate_quote.dart';
 import 'package:monekin/core/database/services/tags/tags_service.dart';
 import 'package:monekin/core/database/services/transaction/transaction_service.dart';
 import 'package:monekin/core/database/services/user-setting/default_transaction_values.service.dart';
@@ -310,40 +311,17 @@ class TransactionFormController extends ChangeNotifier {
     final from = effectiveTransferFromAccount;
     final to = effectiveTransferToAccount;
 
-    if (from == null || to == null || from.currency.code == to.currency.code) {
+    if (from == null || to == null) {
       yield const TransferRateQuote(rate: 1, fromInstitution: false);
       return;
     }
 
-    final institutionId = transferInstitutionId;
-
-    if (institutionId != null) {
-      final baseCurrency = await CurrencyService.instance
-          .ensureAndGetPreferredCurrency()
-          .first;
-
-      final institutionRate = await InstitutionExchangeRateService.instance
-          .getTransferRate(
-            institutionId: institutionId,
-            fromCurrency: from.currency.code,
-            toCurrency: to.currency.code,
-            baseCurrency: baseCurrency.code,
-            date: date,
-          );
-
-      if (institutionRate != null) {
-        yield TransferRateQuote(rate: institutionRate, fromInstitution: true);
-        return;
-      }
-    }
-
-    yield* ExchangeRateService.instance
-        .calculateExchangeRate(
-          fromCurrency: from.currency.code,
-          toCurrency: to.currency.code,
-          date: date,
-        )
-        .map((rate) => TransferRateQuote(rate: rate, fromInstitution: false));
+    yield* transferRateQuoteFor(
+      fromCurrency: from.currency.code,
+      toCurrency: to.currency.code,
+      institutionId: transferInstitutionId,
+      date: date,
+    );
   }
 
   MoneyTransaction? get transactionToEdit => _transactionToEdit;
@@ -1512,14 +1490,4 @@ class TransactionFormController extends ChangeNotifier {
       ),
     );
   }
-}
-
-/// The rate of a transfer and whether a financial institution provided it.
-class TransferRateQuote {
-  const TransferRateQuote({required this.rate, required this.fromInstitution});
-
-  final double rate;
-
-  /// False for the central bank rate.
-  final bool fromInstitution;
 }
