@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:monekin/app/layout/page_framework.dart';
 import 'package:monekin/app/stats/widgets/balance_bar_chart.dart';
+import 'package:monekin/app/stats/widgets/cash_flow_sankey/cash_flow_sankey_card.dart';
 import 'package:monekin/app/stats/widgets/finance_health_details.dart';
 import 'package:monekin/app/stats/widgets/fund_evolution_info.dart';
 import 'package:monekin/app/stats/widgets/income_expense_comparason.dart';
@@ -378,6 +379,21 @@ class _StatsPageState extends State<StatsPage>
                               ),
                             ),
                           ],
+                        ),
+                        const SizedBox(height: 16),
+                        CardWithHeader(
+                          title: t.stats.cash_flow_diagram,
+                          subtitle: t.stats.cash_flow_diagram_subtitle,
+                          bodyPadding: const EdgeInsets.fromLTRB(
+                            12,
+                            16,
+                            12,
+                            12,
+                          ),
+                          body: CashFlowSankeyCard(
+                            filters: filters,
+                            dateRangeService: dateRangeService,
+                          ),
                         ),
                       ]),
                     ],
